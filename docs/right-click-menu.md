@@ -61,7 +61,7 @@ each start when they changed, so an AppImage that is moved keeps working. Turn t
 | File manager | Where the entries are | What it shows |
 |---|---|---|
 | Dolphin (KDE) | `kio/servicemenus/rc-compress.desktop` | An **rc-compress** submenu with every item (Compress by and Fit to size as one item per choice: a service menu has one level of submenu only) |
-| Files (GNOME, Nautilus) | `nautilus/scripts/rc-compress/` | **Scripts → rc-compress**, with the same submenus as on Windows |
+| Files (GNOME, Nautilus) | `nautilus/scripts/rc-compress/` | **Scripts → rc-compress**, with the same submenus as on Windows, in alphabetical order (Files sorts scripts by name), and "10 percent" for 10% (Files leaves out a script with `%` in its name) |
 | Nemo (Cinnamon) | `nemo/actions/rc-compress-*.nemo_action` | Four items, as Nemo has no submenus: Compress with rc-compress, Compress by 50%, Fit to 10 MB, Remove metadata |
 
 Thunar (Xfce) keeps its custom actions in one file it shares with the ones you made yourself, so rc-compress doesn't
