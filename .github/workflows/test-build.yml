@@ -77,7 +77,11 @@ jobs:
           node-version-file: .node-version
           cache: pnpm
 
-      - uses: dtolnay/rust-toolchain@stable
+      # Rust 1.100 moved cargo's build folders; tauri-build 2.5.2 then copies the command line tool
+      # onto cargo's own compresso-cli folder ("Is a directory"). 1.99.1 built the 0.1.6 release
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.99.1
 
       - uses: swatinem/rust-cache@v2
         with:
