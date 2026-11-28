@@ -14,7 +14,7 @@ AGPL-3.0: it makes videos, images, audio and PDFs smaller, entirely on the user'
 - Before every commit: Biome as in `checks.yml` (`pnpm biome check --write` on the files you changed), `pnpm tsc:check`, `pnpm i18n:check`, `pnpm test:drop-queue`,
   `pnpm test:audio-target-size`, `pnpm test:claude-hooks`, `cargo test --manifest-path src-tauri/Cargo.toml` and
   `cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets`. CI runs the same (`.github/workflows/checks.yml`).
-- A Windows installer from a branch: push to a `claude/**` or `test/**` branch; `.github/workflows/test-build.yml`
+- A Windows installer and a Linux AppImage & .deb from a branch: push to a `claude/**` or `test/**` branch; `.github/workflows/test-build.yml`
   keeps it as a workflow artifact. Releases: `.github/workflows/release-build.yml` (the maintainer's word first).
 
 ## 1. Principles, in priority order
