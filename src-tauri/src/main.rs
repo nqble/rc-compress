@@ -217,8 +217,9 @@ fn handle_open_with_app(app_handle: &tauri::AppHandle, urls: Vec<Url>) -> Result
 }
 
 /// Files the app was launched with ("Open with", or dragged on its icon): file URLs or paths,
-/// relative ones resolved against `cwd` (the directory of a second launch). Options such as
-/// `--autostart` are skipped.
+/// relative ones resolved against `cwd` (the directory of a second launch) or, for the first
+/// launch, this process's own directory: the Linux file managers pass a bare file name and start
+/// the script in the file's folder (Files does). Options such as `--autostart` are skipped.
 #[cfg(any(windows, target_os = "linux"))]
 fn urls_from_launch_args(args: &[String], cwd: Option<&str>) -> Vec<Url> {
     let mut urls = Vec::new();
@@ -238,8 +239,11 @@ fn urls_from_launch_args(args: &[String], cwd: Option<&str>) -> Vec<Url> {
 
         let mut path = PathBuf::from(maybe_file);
         if path.is_relative() {
-            if let Some(cwd) = cwd {
-                path = PathBuf::from(cwd).join(path);
+            let base = cwd
+                .map(PathBuf::from)
+                .or_else(|| std::env::current_dir().ok());
+            if let Some(base) = base {
+                path = base.join(path);
             }
         }
         match Url::from_file_path(&path) {
@@ -821,4 +825,32 @@ async fn run() {
                 }
             },
         );
+}
+
+#[cfg(all(test, target_os = "linux"))]
+mod launch_args_tests {
+    use super::urls_from_launch_args;
+
+    #[test]
+    fn a_relative_name_on_the_first_launch_uses_the_current_folder() {
+        let args = vec![
+            "rc-compress".to_string(),
+            "--quick-compress".to_string(),
+            "clip.mp4".to_string(),
+        ];
+        let urls = urls_from_launch_args(&args, None);
+        let expected = std::env::current_dir().unwrap().join("clip.mp4");
+        assert_eq!(urls.len(), 1, "the option is skipped, the file is kept");
+        assert_eq!(urls[0].to_file_path().unwrap(), expected);
+    }
+
+    #[test]
+    fn a_relative_name_on_a_second_launch_uses_that_launch_s_folder() {
+        let args = vec!["rc-compress".to_string(), "clip.mp4".to_string()];
+        let urls = urls_from_launch_args(&args, Some("/home/someone/Videos"));
+        assert_eq!(
+            urls[0].to_file_path().unwrap(),
+            std::path::Path::new("/home/someone/Videos/clip.mp4")
+        );
+    }
 }
