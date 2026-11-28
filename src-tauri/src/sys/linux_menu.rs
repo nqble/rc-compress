@@ -121,8 +121,9 @@ fn kde_service_menu(executable: &str) -> EntryFile {
     }
     items.push(item("Remove metadata", REMOVE_METADATA_ARG));
 
+    // Dolphin orders a submenu's actions by id as text, so a zero keeps item02 before item10
     let ids: Vec<String> = (1..=items.len())
-        .map(|number| format!("item{number}"))
+        .map(|number| format!("item{number:02}"))
         .collect();
     let mut contents = format!(
         "[Desktop Entry]\nType=Service\nMimeType=all/all;\nActions={};\nX-KDE-Submenu=rc-compress\n",
@@ -154,23 +155,26 @@ fn nautilus_script(path: PathBuf, executable: &str, option: &str) -> EntryFile {
     }
 }
 
+
+/// Nautilus shows a script's file name as it is, in name order (numbers by value: 8 MB before 10
+/// MB), so the names carry no ordering number; the top level is in alphabetical order. A name with
+/// `%` is left out of the menu altogether, so "Compress by" says "percent".
 fn nautilus_scripts(executable: &str) -> Vec<EntryFile> {
-    // Nautilus lists scripts by name, so a number keeps the Windows order
     let mut scripts = vec![nautilus_script(
-        "1 Quick Compress".into(),
+        "Quick Compress".into(),
         executable,
         QUICK_COMPRESS_ARG,
     )];
     for percent in COMPRESS_BY_PERCENTS {
-        let path = Path::new("2 Compress by").join(format!("{percent}%"));
+        let path = Path::new("Compress by").join(format!("{percent} percent"));
         scripts.push(nautilus_script(path, executable, &compress_by(percent)));
     }
-    for (number, size) in fit_sizes().into_iter().enumerate() {
-        let path = Path::new("3 Fit to size").join(format!("{} {}", number + 1, size.title));
+    for size in fit_sizes() {
+        let path = Path::new("Fit to size").join(size.title);
         scripts.push(nautilus_script(path, executable, &size.option));
     }
     scripts.push(nautilus_script(
-        "4 Remove metadata".into(),
+        "Remove metadata".into(),
         executable,
         REMOVE_METADATA_ARG,
     ));
@@ -246,6 +250,7 @@ pub fn apply(enabled: bool) -> Result<(), String> {
 
 /// Writes the files that are missing or out of date
 fn write_entries(folder: &Path, files: &[EntryFile]) -> Result<(), String> {
+    remove_old_nautilus_scripts(folder, files)?;
     for file in files {
         let path = folder.join(&file.path);
         if std::fs::read_to_string(&path).ok().as_deref() == Some(file.contents.as_str()) {
@@ -279,6 +284,37 @@ fn make_executable(path: &Path) -> Result<(), String> {
 fn make_executable(_path: &Path) -> Result<(), String> {
     let _ = EXECUTABLE_MODE;
     Ok(())
+}
+
+/// The Nautilus scripts folder is rc-compress's own: when it holds a script the menu no longer has
+/// (one an earlier version wrote, under an older name), the folder is cleared so it can't show twice
+fn remove_old_nautilus_scripts(folder: &Path, files: &[EntryFile]) -> Result<(), String> {
+    let scripts = folder.join(NAUTILUS_SCRIPTS);
+    let expected: std::collections::HashSet<PathBuf> =
+        files.iter().map(|file| folder.join(&file.path)).collect();
+    let mut found = Vec::new();
+    collect_files(&scripts, &mut found);
+    if found.iter().all(|path| expected.contains(path)) {
+        return Ok(());
+    }
+    std::fs::remove_dir_all(&scripts).map_err(|err| err.to_string())?;
+    log::info!("[linux-menu] Removed old {NAUTILUS_SCRIPTS}");
+    Ok(())
+}
+
+/// Every file under `folder`, at any depth (none when it doesn't exist)
+fn collect_files(folder: &Path, found: &mut Vec<PathBuf>) {
+    let Ok(entries) = std::fs::read_dir(folder) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let path = entry.path();
+        if path.is_dir() {
+            collect_files(&path, found);
+        } else {
+            found.push(path);
+        }
+    }
 }
 
 fn remove_entries(folder: &Path) -> Result<(), String> {
@@ -340,24 +376,76 @@ mod tests {
     }
 
     #[test]
+    fn kde_action_ids_sort_in_menu_order_as_text() {
+        // Dolphin sorts the ids as text (item1, item10, item2… put "Compress by 90%" second)
+        let menu = contents_of(&entry_files(Path::new(EXECUTABLE)), KDE_SERVICE_MENU);
+        let listed = menu
+            .lines()
+            .find_map(|line| line.strip_prefix("Actions="))
+            .unwrap();
+        let ids: Vec<&str> = listed.split(';').filter(|id| !id.is_empty()).collect();
+        let mut sorted = ids.clone();
+        sorted.sort();
+        assert_eq!(ids, sorted);
+    }
+
+    #[test]
     fn nautilus_scripts_make_the_windows_submenus() {
         let files = entry_files(Path::new(EXECUTABLE));
-        let quick = contents_of(&files, "nautilus/scripts/rc-compress/1 Quick Compress");
+        let quick = contents_of(&files, "nautilus/scripts/rc-compress/Quick Compress");
         assert_eq!(
             quick,
             "#!/bin/sh\nexec '/usr/bin/compressO' --quick-compress \"$@\"\n"
         );
-        let half = contents_of(&files, "nautilus/scripts/rc-compress/2 Compress by/50%");
+        let half = contents_of(&files, "nautilus/scripts/rc-compress/Compress by/50 percent");
         assert!(half.contains("--compress-by=50 \"$@\""));
         let custom = contents_of(
             &files,
-            "nautilus/scripts/rc-compress/3 Fit to size/4 Your size (set in the app)",
+            "nautilus/scripts/rc-compress/Fit to size/Your size (set in the app)",
         );
         assert!(custom.contains("--fit-to=custom"));
         assert!(files
             .iter()
             .filter(|file| file.path.starts_with(NAUTILUS_SCRIPTS))
             .all(|file| file.is_executable));
+    }
+
+    #[test]
+    fn nautilus_names_have_no_percent_sign_or_ordering_number() {
+        // Nautilus leaves a script whose name has `%` out of its menu (checked in Files 46)
+        let files = entry_files(Path::new(EXECUTABLE));
+        for file in files
+            .iter()
+            .filter(|file| file.path.starts_with(NAUTILUS_SCRIPTS))
+        {
+            let name = file.path.to_string_lossy();
+            assert!(!name.contains('%'), "{name}");
+        }
+        assert!(files
+            .iter()
+            .any(|file| file.path == Path::new(NAUTILUS_SCRIPTS).join("Remove metadata")));
+    }
+
+    #[test]
+    fn scripts_an_earlier_version_wrote_are_replaced() {
+        let folder =
+            std::env::temp_dir().join(format!("rc-compress-old-scripts-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&folder);
+        let old = folder.join(NAUTILUS_SCRIPTS).join("2 Compress by/50%");
+        std::fs::create_dir_all(old.parent().unwrap()).unwrap();
+        std::fs::write(&old, "#!/bin/sh\n").unwrap();
+        let others = folder.join("nautilus/scripts/My own script");
+        std::fs::write(&others, "#!/bin/sh\n").unwrap();
+
+        let files = entry_files(Path::new(EXECUTABLE));
+        write_entries(&folder, &files).unwrap();
+        assert!(!old.exists(), "the old script is gone");
+        assert!(folder
+            .join(NAUTILUS_SCRIPTS)
+            .join("Compress by/50 percent")
+            .exists());
+        assert!(others.exists(), "the user's own script stays");
+        let _ = std::fs::remove_dir_all(&folder);
     }
 
     #[test]
