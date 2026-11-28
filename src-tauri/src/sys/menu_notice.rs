@@ -60,16 +60,40 @@ fn create(app_handle: &AppHandle) -> Result<(), String> {
     let Some(monitor) = window.primary_monitor().ok().flatten() else {
         return Ok(());
     };
-    let size = monitor.size();
-    let (x, y) = corner_position(size.width, size.height, monitor.scale_factor());
+    let screen = (monitor.size().width, monitor.size().height);
+    let scale_factor = monitor.scale_factor();
+    let asked = (NOTICE_WIDTH * scale_factor, NOTICE_HEIGHT * scale_factor);
+    let (x, y) = corner_position(screen, asked, scale_factor);
     let _ = window.set_position(PhysicalPosition::new(x, y));
+    // WebKitGTK on Linux makes the window taller than asked (200 pixels for 136), and its size is
+    // only known once it is shown: placed again then, so its bottom keeps its margin
+    // (once per new size: moving the window reports its size again, which must not move it again)
+    let placed = window.clone();
+    let last_size = std::sync::Mutex::new(None);
+    window.on_window_event(move |event| {
+        let tauri::WindowEvent::Resized(size) = event else {
+            return;
+        };
+        let mut last = last_size
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        if *last == Some(*size) {
+            return;
+        }
+        *last = Some(*size);
+        let real = (f64::from(size.width), f64::from(size.height));
+        let (x, y) = corner_position(screen, real, scale_factor);
+        let _ = placed.set_position(PhysicalPosition::new(x, y));
+    });
     Ok(())
 }
 
-/// Where the notice's top-left corner goes, in physical pixels, for a screen of that size
-fn corner_position(screen_width: u32, screen_height: u32, scale_factor: f64) -> (i32, i32) {
-    let right = f64::from(screen_width) - (NOTICE_WIDTH + SCREEN_MARGIN) * scale_factor;
-    let bottom = f64::from(screen_height) - (NOTICE_HEIGHT + SCREEN_MARGIN) * scale_factor;
+/// Where the notice's top-left corner goes, in physical pixels, for a screen and a window of those
+/// sizes (physical pixels): SCREEN_MARGIN in from the right and bottom edges
+fn corner_position(screen: (u32, u32), window: (f64, f64), scale_factor: f64) -> (i32, i32) {
+    let margin = SCREEN_MARGIN * scale_factor;
+    let right = f64::from(screen.0) - window.0 - margin;
+    let bottom = f64::from(screen.1) - window.1 - margin;
     (
         right.max(0.0).round() as i32,
         bottom.max(0.0).round() as i32,
@@ -108,13 +132,26 @@ mod tests {
 
     #[test]
     fn it_sits_in_the_bottom_right_corner() {
-        assert_eq!(corner_position(1920, 1080, 1.0), (1512, 896));
+        assert_eq!(
+            corner_position((1920, 1080), (360.0, 136.0), 1.0),
+            (1512, 896)
+        );
         // A HiDPI screen: the same place, in twice the pixels
-        assert_eq!(corner_position(3840, 2160, 2.0), (3024, 1792));
+        assert_eq!(
+            corner_position((3840, 2160), (720.0, 272.0), 2.0),
+            (3024, 1792)
+        );
+    }
+
+    #[test]
+    fn a_window_taller_than_asked_keeps_its_margin() {
+        // WebKitGTK made it 200 pixels tall for 136 (seen on Ubuntu 24.04): its bottom stays 48 in
+        let (_, top) = corner_position((1600, 1000), (360.0, 200.0), 1.0);
+        assert_eq!(top + 200, 1000 - 48);
     }
 
     #[test]
     fn a_tiny_screen_keeps_it_on_screen() {
-        assert_eq!(corner_position(200, 100, 1.0), (0, 0));
+        assert_eq!(corner_position((200, 100), (360.0, 136.0), 1.0), (0, 0));
     }
 }
