@@ -207,7 +207,10 @@ function withMenuTarget(
   }
   const target = isImage
     ? { targetSizeInKB: imageTargetSizeInKB(sizeInBytes, item.targetPercent) }
-    : { targetSizeInMB: videoTargetSizeInMB(sizeInBytes, item.targetPercent) }
+    : {
+        targetSizeInMB: videoTargetSizeInMB(sizeInBytes, item.targetPercent),
+        shouldReachTargetSize: true,
+      }
   return { ...config, shouldUseTargetSize: true, ...target }
 }
 

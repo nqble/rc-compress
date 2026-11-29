@@ -86,6 +86,11 @@ export type TargetSizePlanInput = {
   videoCodec: string | null
   /** The estimated size at the quality settings, in bytes, when known */
   qualitySizeInBytes: number | null
+  /**
+   * Aim for the size itself even when the quality settings give a smaller file ("Compress by
+   * N%": 10% smaller must not come out as small as Quick Compress)
+   */
+  shouldReachSize?: boolean
 }
 
 export type TargetSizePlan = {
@@ -222,6 +227,7 @@ export function planTargetSize(input: TargetSizePlanInput): TargetSizePlan {
     fps: chosenFps !== sourceFps ? chosenFps : null,
     sizeInBytes,
     fitsAtQuality:
+      !input.shouldReachSize &&
       input.qualitySizeInBytes != null &&
       input.qualitySizeInBytes <= sizeInBytes * QUALITY_FIT_MARGIN,
   }

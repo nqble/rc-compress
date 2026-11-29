@@ -73,3 +73,50 @@ test('Fit to size: a file already within the size skips the target search', () =
   assert.equal(alreadyFits(null, 10), false, 'an unknown size is searched for')
   assert.equal(alreadyFits(0, 10), false)
 })
+
+// "Compress by 10%" on a video its preset shrinks a lot: the quality settings' 3 MB fits the 17 MB target, which used
+// to be kept, so 10% to 80% all came out as small as Quick Compress
+const { planTargetSize } = await import(
+  `data:text/javascript;base64,${Buffer.from(
+    ts.transpileModule(read('src/utils/targetSize.ts'), {
+      compilerOptions: { module: ts.ModuleKind.ESNext },
+    }).outputText,
+  ).toString('base64')}`
+)
+const easyVideo = {
+  targetSizeInMB: 16.9,
+  durationInSeconds: 20,
+  dimensions: { width: 1280, height: 720 },
+  fps: 30,
+  sourceSizeInBytes: 18_800_000,
+  sourceDurationInSeconds: 20,
+  audioTrackCount: 1,
+  audioBitrate: null,
+  videoCodec: null,
+  qualitySizeInBytes: 2_850_000,
+}
+
+test('Fit to size keeps the quality settings when they already fit', () => {
+  assert.equal(planTargetSize(easyVideo).fitsAtQuality, true)
+})
+
+test('Compress by aims for its size even when the quality settings give less', () => {
+  const plan = planTargetSize({ ...easyVideo, shouldReachSize: true })
+  assert.equal(plan.fitsAtQuality, false)
+  const plannedBytes = ((plan.videoBitrate + plan.audioBitrate) * 1000 * 20) / 8
+  assert.ok(plannedBytes > 15_000_000, `plans ${plannedBytes} bytes`)
+})
+
+test('the right-click queue asks Compress by, and only it, to reach its size', () => {
+  const queue = read('src/routes/webviews/tray/-queue.ts')
+  assert.equal(queue.match(/shouldReachTargetSize: true/g)?.length, 1)
+  assert.match(
+    queue,
+    /videoTargetSizeInMB\(sizeInBytes, item\.targetPercent\),\s*shouldReachTargetSize: true/,
+  )
+  const compression = read('src/routes/(root)/-compression.ts')
+  assert.match(
+    compression,
+    /shouldReachSize: config\.shouldReachTargetSize === true/,
+  )
+})
