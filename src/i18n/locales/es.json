@@ -278,7 +278,7 @@
     },
     "about": {
       "updateAvailable": "Actualización disponible",
-      "tagline": "Comprima cualquier imagen o vídeo a un tamaño mínimo.",
+      "tagline": "Haz clic derecho en un archivo para hacerlo más pequeño, en tu propio ordenador.",
       "version": "Versión {{version}}",
       "newVersion": "La versión {{version}} está disponible. Reinicie la app después de actualizar para usarla.",
       "upToDate": "Está usando la versión más reciente.",

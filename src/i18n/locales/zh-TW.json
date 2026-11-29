@@ -278,7 +278,7 @@
     },
     "about": {
       "updateAvailable": "有可用的更新",
-      "tagline": "將任何影像或影片壓縮到極小的大小。",
+      "tagline": "在檔案上按右鍵，就能在你自己的電腦上把它變小。",
       "version": "版本 {{version}}",
       "newVersion": "版本 {{version}} 現已推出。更新後請重新啟動 App 以使用新版本。",
       "upToDate": "您使用的是最新版本。",

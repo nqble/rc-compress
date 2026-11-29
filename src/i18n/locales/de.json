@@ -278,7 +278,7 @@
     },
     "about": {
       "updateAvailable": "Update verfügbar",
-      "tagline": "Jedes Bild und Video auf eine winzige Größe komprimieren.",
+      "tagline": "Rechtsklick auf eine Datei, und sie wird kleiner – auf deinem eigenen Computer.",
       "version": "Version {{version}}",
       "newVersion": "Version {{version}} ist verfügbar. Starten Sie die App nach dem Update neu, um sie zu verwenden.",
       "upToDate": "Sie verwenden die neueste Version.",

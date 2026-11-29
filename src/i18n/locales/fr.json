@@ -278,7 +278,7 @@
     },
     "about": {
       "updateAvailable": "Mise à jour disponible",
-      "tagline": "Compressez n’importe quelle image ou vidéo à une taille minuscule.",
+      "tagline": "Un clic droit sur un fichier pour le réduire, sur votre propre ordinateur.",
       "version": "Version {{version}}",
       "newVersion": "La version {{version}} est disponible. Redémarrez l’app après la mise à jour pour l’utiliser.",
       "upToDate": "Vous utilisez la dernière version.",

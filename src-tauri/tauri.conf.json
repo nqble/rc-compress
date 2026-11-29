@@ -13,8 +13,8 @@
     }
   },
   "bundle": {
-    "longDescription": "Compress any video/image file to a tiny size.",
-    "shortDescription": "Compress any video/image to a tiny size",
+    "longDescription": "Right-click a video, image, audio file or PDF and choose rc-compress to make it smaller. Everything stays on your computer.",
+    "shortDescription": "Right-click a file to compress it",
     "active": true,
     "category": "Video",
     "copyright": "Code For Real",

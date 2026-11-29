@@ -1,7 +1,8 @@
 <div align="center">
   <img width="150" height="150" src="public/app-icon-dark.png" alt="rc-compress logo" />
   <h1>rc-compress</h1>
-  <p>Right-click compress: make videos, images and audio smaller, entirely on your own computer.</p>
+  <p><strong>Right-click a file → Compress.</strong> Videos, images, audio and PDFs get smaller in the background,
+  right where they are, without opening an app or uploading anything.</p>
   <p>Free and open source, for <strong>Windows</strong>, <strong>macOS</strong> and <strong>Linux</strong>.</p>
 </div>
 
@@ -23,34 +24,43 @@ From the [latest release](https://github.com/nqble/rc-compress/releases/latest):
 The downloads aren't signed yet: Windows may show "Windows protected your PC" (More info → Run anyway), and macOS may
 say the app is damaged or from an unidentified developer (right-click the app → Open).
 
-## What it does
+## How it works
 
-- **Shrinks videos, images, audio and PDFs**, with full control over format, quality, size, resolution and more, or one
-  click with a preset. HDR is kept (or removed, or boosted), and many files can be compressed at once.
+Right-click a file or a folder and choose **rc-compress** (here as on Windows):
+
+```
+rc-compress ▸  Quick Compress
+               Compress by ▸  10% … 90%
+               Fit to size ▸  8 MB · 10 MB · 25 MB · Your size
+               Remove metadata
+               Open in rc-compress…
+```
+
+That's it: the file is compressed in the background and the copy is saved next to the original as
+`name (compressed).ext`. The original is never changed. A folder's videos, images, audio and PDFs are compressed,
+subfolders included; anything else is skipped.
+
+| System | Where the menu is |
+|---|---|
+| Windows 10/11 | File Explorer: right-click → Show more options → **rc-compress** |
+| macOS | Finder: right-click → **Quick Actions** (four items; two ask with a list) |
+| Linux | Dolphin: right-click → **rc-compress**. Files: right-click → **Scripts** → **rc-compress**. Nemo: four items in the right-click menu |
+
+What each item does, and how to turn the menu on or off: [docs/right-click-menu.md](docs/right-click-menu.md).
+
+## Also in the app
+
+- **Every setting when you want them:** format, quality, size, resolution, HDR (kept, removed or boosted) and more,
+  with presets, for many files at once. Quick Compress uses your own presets (Settings → Right-click Menu).
+- **PDFs** with Ghostscript bundled (nothing to install).
 - **Nothing is uploaded:** every file is compressed on your computer. The only network use is checking for updates.
-- **Right-click menu (Windows):** in File Explorer, right-click a file or a folder → Show more options → **rc-compress**:
-
-  ```
-  rc-compress ▸  Quick Compress
-                 Compress by ▸  10% … 90%
-                 Fit to size ▸  8 MB · 10 MB · 25 MB · Your size
-                 Remove metadata
-                 Open in rc-compress…
-  ```
-
-  The file is compressed in the background and the copy is saved next to the original as `name (compressed).ext`;
-  the original is never changed. A folder's videos, images, audio and PDFs are compressed, subfolders included;
-  anything else is skipped. Several photos are compressed at once. How each item works:
-  [docs/right-click-menu.md](docs/right-click-menu.md).
-- **PDFs** from the right-click menu or the app window, with Ghostscript bundled (nothing to install).
-- **On macOS and Linux too:** Finder's Quick Actions, and Dolphin, Files and Nemo on Linux.
 
 ## Based on compressO
 
 rc-compress is a fork of [compressO](https://github.com/codeforreal1/compressO) by
-[Code For Real](https://codeforreal.com), which does the compressing (with FFmpeg and other open-source tools; see
-[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)). Thank you to its authors. Everything compressO does, rc-compress
-does too, including its command line tool (Settings → CLI).
+[Code For Real](https://codeforreal.com) that adds the right-click menu. compressO does the compressing (with FFmpeg
+and other open-source tools; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)). Thank you to its authors.
+Everything compressO does, rc-compress does too, including its command line tool (Settings → CLI).
 
 ## License
 
