@@ -106,7 +106,7 @@ if (isMac) {
   const arch = target.startsWith('aarch64') ? 'arm64' : 'x86_64'
   if (!run('lipo', ['-archs', lrzip]).split(/\s+/).includes(arch)) {
     throw new Error(
-      `lrzip must contain ${arch}. Build on that architecture or set COMPRESSO_LRZIP.`,
+      `lrzip must contain ${arch}. Build on a Mac with that architecture.`,
     )
   }
 }
