@@ -143,18 +143,22 @@ fn kde_service_menu(executable: &str) -> EntryFile {
     }
 }
 
+/// Turns the script's bare file names into full paths. Nautilus runs a script in the files' folder
+/// and passes their names alone, while the AppImage changes to its own folder before the app starts,
+/// so the app could not find them by name
+const NAUTILUS_FULL_PATHS: &str = "for file do\n  shift\n  case \"$file\" in\n    /*) set -- \"$@\" \"$file\" ;;\n    *) set -- \"$@\" \"$PWD/$file\" ;;\n  esac\ndone\n";
+
 /// A script Nautilus runs with the chosen files as its arguments
 fn nautilus_script(path: PathBuf, executable: &str, option: &str) -> EntryFile {
     EntryFile {
         path: Path::new(NAUTILUS_SCRIPTS).join(path),
         contents: format!(
-            "#!/bin/sh\nexec {} {option} \"$@\"\n",
+            "#!/bin/sh\n{NAUTILUS_FULL_PATHS}exec {} {option} \"$@\"\n",
             shell_quote(executable)
         ),
         is_executable: true,
     }
 }
-
 
 /// Nautilus shows a script's file name as it is, in name order (numbers by value: 8 MB before 10
 /// MB), so the names carry no ordering number; the top level is in alphabetical order. A name with
@@ -389,15 +393,40 @@ mod tests {
         assert_eq!(ids, sorted);
     }
 
+    // Nautilus passes bare names and the AppImage changes folder, so the app must get full paths
+    #[test]
+    fn a_nautilus_script_passes_full_paths() {
+        let folder = std::env::temp_dir().join(format!("rc-nautilus-{}", std::process::id()));
+        std::fs::create_dir_all(&folder).unwrap();
+        let script = nautilus_script(PathBuf::from("check"), "printf", "'%s\\n'");
+        let script_path = folder.join("check.sh");
+        std::fs::write(&script_path, script.contents).unwrap();
+        let output = std::process::Command::new("sh")
+            .arg(&script_path)
+            .args(["clip one.mp4", "/elsewhere/two.mp4"])
+            .current_dir(&folder)
+            .output()
+            .unwrap();
+        std::fs::remove_dir_all(&folder).unwrap();
+        let printed = String::from_utf8(output.stdout).unwrap();
+        assert_eq!(
+            printed,
+            format!("{}/clip one.mp4\n/elsewhere/two.mp4\n", folder.display())
+        );
+    }
+
     #[test]
     fn nautilus_scripts_make_the_windows_submenus() {
         let files = entry_files(Path::new(EXECUTABLE));
         let quick = contents_of(&files, "nautilus/scripts/rc-compress/Quick Compress");
         assert_eq!(
             quick,
-            "#!/bin/sh\nexec '/usr/bin/compressO' --quick-compress \"$@\"\n"
+            format!("#!/bin/sh\n{NAUTILUS_FULL_PATHS}exec '/usr/bin/compressO' --quick-compress \"$@\"\n")
         );
-        let half = contents_of(&files, "nautilus/scripts/rc-compress/Compress by/50 percent");
+        let half = contents_of(
+            &files,
+            "nautilus/scripts/rc-compress/Compress by/50 percent",
+        );
         assert!(half.contains("--compress-by=50 \"$@\""));
         let custom = contents_of(
             &files,
