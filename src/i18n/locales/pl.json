@@ -278,7 +278,7 @@
     },
     "about": {
       "updateAvailable": "Dostępna aktualizacja",
-      "tagline": "Kompresuj dowolny obraz lub film do niewielkiego rozmiaru.",
+      "tagline": "Kliknij plik prawym przyciskiem, aby go zmniejszyć – na własnym komputerze.",
       "version": "Wersja {{version}}",
       "newVersion": "Dostępna jest wersja {{version}}. Uruchom aplikację ponownie po aktualizacji, aby z niej korzystać.",
       "upToDate": "Używasz najnowszej wersji.",

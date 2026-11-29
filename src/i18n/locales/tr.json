@@ -278,7 +278,7 @@
     },
     "about": {
       "updateAvailable": "Güncelleme mevcut",
-      "tagline": "Her görüntüyü veya videoyu küçücük bir boyuta sıkıştırın.",
+      "tagline": "Bir dosyaya sağ tıklayın ve kendi bilgisayarınızda küçültün.",
       "version": "Sürüm {{version}}",
       "newVersion": "Sürüm {{version}} mevcut. Kullanmak için güncellemeden sonra uygulamayı yeniden başlatın.",
       "upToDate": "En son sürümü kullanıyorsunuz.",

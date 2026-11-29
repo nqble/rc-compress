@@ -278,7 +278,7 @@
     },
     "about": {
       "updateAvailable": "有可用更新",
-      "tagline": "将任意图像或视频压缩到极小的体积。",
+      "tagline": "右键点击文件即可在你自己的电脑上将其变小。",
       "version": "版本 {{version}}",
       "newVersion": "版本 {{version}} 现已推出。更新后请重新启动应用以使用新版本。",
       "upToDate": "您使用的是最新版本。",

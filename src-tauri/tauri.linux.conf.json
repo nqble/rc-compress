@@ -6,7 +6,7 @@
     },
     "windows": [
       {
-        "title": "CompressO",
+        "title": "rc-compress",
         "fullscreen": false,
         "height": 992,
         "width": 1280,

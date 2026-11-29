@@ -278,7 +278,7 @@
     },
     "about": {
       "updateAvailable": "Update available",
-      "tagline": "Compress any image/video into a tiny size.",
+      "tagline": "Right-click a file to make it smaller, on your own computer.",
       "version": "Version {{version}}",
       "newVersion": "Version {{version}} is available. Restart the app after updating to use it.",
       "upToDate": "You are on the latest version.",

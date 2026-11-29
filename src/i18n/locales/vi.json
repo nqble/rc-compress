@@ -278,7 +278,7 @@
     },
     "about": {
       "updateAvailable": "Có bản cập nhật",
-      "tagline": "Nén mọi hình ảnh và video xuống kích thước rất nhỏ.",
+      "tagline": "Nhấp chuột phải vào tệp để làm nó nhỏ hơn, ngay trên máy tính của bạn.",
       "version": "Phiên bản {{version}}",
       "newVersion": "Đã có phiên bản {{version}}. Khởi động lại ứng dụng sau khi cập nhật để sử dụng.",
       "upToDate": "Bạn đang dùng phiên bản mới nhất.",
