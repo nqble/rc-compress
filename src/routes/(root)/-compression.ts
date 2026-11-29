@@ -257,6 +257,7 @@ export function getTargetSizePlan(
         : null,
     videoCodec,
     qualitySizeInBytes: getQualitySizeEstimate(media, batchVideoLongerSide),
+    shouldReachSize: config.shouldReachTargetSize === true,
   })
 }
 

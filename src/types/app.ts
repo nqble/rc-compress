@@ -81,6 +81,8 @@ export type VideoConfig = {
   shouldUseTargetSize?: boolean
   /** The size, in MB */
   targetSizeInMB?: number | null
+  /** Aim for the size even when the quality settings give a smaller file (see `utils/targetSize.ts`) */
+  shouldReachTargetSize?: boolean
   shouldEnableCustomDimensions?: boolean
   customDimensions?: [number, number]
   /** Resolution for all videos of a batch (set on the batch config only) */
