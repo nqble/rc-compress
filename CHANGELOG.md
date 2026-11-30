@@ -1,8 +1,13 @@
 # Changelog
 
-### Unreleased
+### 0.1.7
 
+- **Right-click menu on macOS:** Finder → Quick Actions → Compress with rc-compress, Compress by…, Fit to size… and Remove metadata (Settings → Right-click Menu → Show in Finder's menu).
+- **Right-click menu on Linux:** in Files (Scripts → rc-compress), Nemo and Dolphin, with a small notice in a corner of the screen while it works.
+- **Fixed: Compress by makes the file that much smaller.** Before, on a video the preset already shrank a lot, 10% to 80% all gave the same size as Quick Compress.
+- **Fit to size on a file that already fits** compresses it as Quick Compress does, at once (before, it searched for a size for half a minute).
 - **Fixed: the command line works on macOS and Linux** (`compresso <file>`). Before, it started rc-compress and then gave up after a minute with "CompressO was started, but it did not respond", because it looked for the app under compressO's old name.
+- **Fixed: the PDF quality list** shows only each level's name.
 
 ### 0.1.6
 
