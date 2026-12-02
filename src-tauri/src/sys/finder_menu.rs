@@ -17,8 +17,11 @@ struct QuickAction {
 
 /// The four items, covering the whole Windows menu. The options must match
 /// `explorer_menu.rs`; the lists' choices match its `COMPRESS_BY_PERCENTS` & `FIT_SIZES_IN_MB`.
-/// A list is asked by `osascript` from Finder's background workflow runner, so it comes to the front
-/// first (`tell me to activate`); otherwise it opened behind Finder & had to be clicked first.
+/// A list is asked by `osascript` from Finder's background workflow runner, which opens it behind
+/// Finder. In JavaScript for Automation, `osascript` can bring itself to the front
+/// (`activateIgnoringOtherApps`) with no permission prompt; AppleScript's `tell me to activate` did not
+/// (& made the list take 2 s to show), & asking System Events to show it needs an Automation permission.
+/// The list answers `false` on Cancel, else the chosen text, as AppleScript's `choose from list` did.
 const QUICK_ACTIONS: [QuickAction; 4] = [
     QuickAction {
         title: "Compress with rc-compress",
@@ -26,13 +29,13 @@ const QUICK_ACTIONS: [QuickAction; 4] = [
     },
     QuickAction {
         title: "Compress by…",
-        script: r#"choice=$(osascript -e 'tell me to activate' -e 'choose from list {"10%", "20%", "30%", "40%", "50%", "60%", "70%", "80%", "90%"} with title "rc-compress" with prompt "Make the files smaller by:" default items {"50%"}')
+        script: r#"choice=$(osascript -l JavaScript -e 'ObjC.import("AppKit"); $.NSApplication.sharedApplication; $.NSApp.activateIgnoringOtherApps(true); var app = Application.currentApplication(); app.includeStandardAdditions = true; var choice = app.chooseFromList(["10%","20%","30%","40%","50%","60%","70%","80%","90%"], {withTitle: "rc-compress", withPrompt: "Make the files smaller by:", defaultItems: ["50%"]}); choice === false ? "false" : choice[0]')
 [ "$choice" = "false" ] && exit 0
 "$APP" "--compress-by=${choice%\%}" "$@""#,
     },
     QuickAction {
         title: "Fit to size…",
-        script: r#"choice=$(osascript -e 'tell me to activate' -e 'choose from list {"8 MB (Discord)", "10 MB (Discord)", "25 MB (Email)", "Your size (set in the app)"} with title "rc-compress" with prompt "Make the files fit within:" default items {"10 MB (Discord)"}')
+        script: r#"choice=$(osascript -l JavaScript -e 'ObjC.import("AppKit"); $.NSApplication.sharedApplication; $.NSApp.activateIgnoringOtherApps(true); var app = Application.currentApplication(); app.includeStandardAdditions = true; var choice = app.chooseFromList(["8 MB (Discord)","10 MB (Discord)","25 MB (Email)","Your size (set in the app)"], {withTitle: "rc-compress", withPrompt: "Make the files fit within:", defaultItems: ["10 MB (Discord)"]}); choice === false ? "false" : choice[0]')
 case "$choice" in
   "8 MB"*) size=8 ;;
   "10 MB"*) size=10 ;;
@@ -413,7 +416,8 @@ mod tests {
         for title in ["Compress by…", "Fit to size…"] {
             let script = script_of(&files, title);
             assert!(
-                script.contains("osascript -e 'tell me to activate' -e 'choose from list"),
+                script.contains("osascript -l JavaScript")
+                    && script.contains("$.NSApp.activateIgnoringOtherApps(true)"),
                 "{title}"
             );
         }
