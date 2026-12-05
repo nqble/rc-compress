@@ -2,6 +2,7 @@
 pub mod clipboard_watch;
 pub mod explorer_menu;
 pub mod cli_install;
+pub mod cli_ops;
 pub mod cli_server;
 pub mod cli_settings;
 pub mod compressible;
@@ -27,5 +28,8 @@ pub mod menu_notice;
 pub mod logging;
 pub mod native_text;
 pub mod output_registry;
+pub mod presets_bridge;
 pub mod quit;
 pub mod watch_folders;
+pub mod watch_folders_bridge;
+pub mod window_bridge;

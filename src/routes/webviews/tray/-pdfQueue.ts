@@ -82,9 +82,9 @@ export async function compressPdfQueueItem(item: DropQueueItem) {
         sourcePath: item.path,
         relativeDir: item.relativeDir,
         originalSize: metadata.size,
-        outputPath: output.path,
-        outputSize: output.size,
-        outputFileName: metadata.fileName,
+        outputs: [
+          { path: output.path, size: output.size, fileName: metadata.fileName },
+        ],
         presetId: undefined,
         settings: item.cliJob,
       },

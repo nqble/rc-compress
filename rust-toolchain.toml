@@ -1,0 +1,5 @@
+[toolchain]
+# Keep in sync with .github/workflows/release-build.yml.
+channel = "1.95.0"
+# rc-compress: CI and CLAUDE.md run clippy, which a pinned toolchain does not install by itself
+components = ["clippy", "rustfmt"]

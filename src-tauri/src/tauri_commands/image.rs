@@ -133,8 +133,8 @@ pub async fn prepare_image_preview(
         "main",
         &[],
     ))
-        .await
-        .map(|path| path.to_string_lossy().into_owned())
+    .await
+    .map(|path| path.to_string_lossy().into_owned())
 }
 
 #[tauri::command]

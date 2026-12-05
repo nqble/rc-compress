@@ -60,7 +60,8 @@ What each item does, and how to turn the menu on or off: [docs/right-click-menu.
 rc-compress is a fork of [compressO](https://github.com/codeforreal1/compressO) by
 [Code For Real](https://codeforreal.com) that adds the right-click menu. compressO does the compressing (with FFmpeg
 and other open-source tools; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)). Thank you to its authors.
-Everything compressO does, rc-compress does too, including its command line tool (Settings → CLI).
+Everything compressO does, rc-compress does too, including its command line tool and MCP server for AI agents
+(Settings → CLI & AI Agents).
 
 ## License
 
