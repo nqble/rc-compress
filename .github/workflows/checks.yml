@@ -48,6 +48,13 @@ jobs:
       - run: pnpm test:compressible
       - run: pnpm test:menu-notice
       - run: pnpm test:queue-lanes
+      # compressO's own tests (from the 4.3 sync)
+      - run: pnpm test:contract
+      - run: pnpm test:file-name-template
+      - run: pnpm test:format-bytes
+      - run: pnpm test:image-dynamic-range
+      - run: pnpm test:video-dynamic-range
+      - run: pnpm test:watched-folders
 
   rust:
     name: Rust (tests, clippy)

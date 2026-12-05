@@ -1,24 +1,19 @@
-// The name a compressed copy is saved under. With a prefix (Settings -> Output, or a preset's own), it is the prefix
-// and the original name, as in compressO ("small-video.mp4"). With no prefix, " (compressed)" goes before the
-// extension ("video (compressed).mp4"), so the copy never takes the original's name: rc-compress's default, as its
-// copies are saved next to the originals. With "Replace original files" on, there is no suffix: that option replaces
-// an original only by a copy of the same name. Kept free of imports so `scripts/test-output-file-name.mjs` can run it.
+// rc-compress's rule on top of compressO's file name templates (`utils/fileNameTemplate.ts`): with "Replace
+// original files" on and the default template, the copy keeps the original's name, because that option replaces an
+// original by a copy of the same name. Any other template is used as it is. Kept free of imports so
+// `scripts/test-output-file-name.mjs` can run it.
 
-/** Added before the extension when there is no prefix */
-export const COMPRESSED_SUFFIX = ' (compressed)'
+/** rc-compress's default template; must match `DEFAULT_FILE_NAME_TEMPLATE` in `fileNameTemplate.ts` */
+export const COMPRESSED_TEMPLATE = '{name} (compressed)'
 
-/** The name the copy of `name` is saved under, with `prefix` (see the header) */
-export function outputFileName(
-  prefix: string,
-  name: string,
-  replacesOriginal = false,
+/** The template a copy is saved with (see the header); an empty template keeps the original name */
+export function templateForSave(
+  template: string | null | undefined,
+  replacesOriginal: boolean,
 ) {
-  if (prefix || replacesOriginal) {
-    return `${prefix}${name}`
+  const isDefault = (template ?? COMPRESSED_TEMPLATE) === COMPRESSED_TEMPLATE
+  if (replacesOriginal && isDefault) {
+    return ''
   }
-  const dot = name.lastIndexOf('.')
-  if (dot <= 0) {
-    return `${name}${COMPRESSED_SUFFIX}`
-  }
-  return `${name.slice(0, dot)}${COMPRESSED_SUFFIX}${name.slice(dot)}`
+  return template
 }

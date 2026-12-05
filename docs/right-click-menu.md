@@ -85,8 +85,10 @@ like).
 
 Next to the original, named `name (compressed).ext`, unless:
 - the preset saves somewhere else (Settings → Output, or the preset's own output);
-- a file name prefix is set: then `prefix` + the original name;
-- **Replace original files** is on: then the copy keeps the original name and the original goes to the Recycle Bin (the Trash on macOS).
+- **File naming** (Settings → Output, or the preset's own) is set to another template, such as `small-{name}` or
+  `{name}_{date}`: then the name it makes (empty: the original name);
+- **Replace original files** is on: then, with the default naming, the copy keeps the original name and the original
+  goes to the Recycle Bin (the Trash on macOS).
 
 A preset that asks where to save each time can't ask from the right-click menu: its files wait in the queue (the tray
 icon) to be saved by hand, and Settings → Right-click Menu shows a warning next to it.
