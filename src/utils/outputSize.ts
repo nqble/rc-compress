@@ -1,6 +1,6 @@
-// rc-compress: whether an output saved by the queue (right-click menu, drop zone, command line) is
-// worth saving, by its size against the original's. Used by `saveQueueOutput` in
-// src/routes/(root)/-save.ts; tested by scripts/test-output-size.mjs. Kept free of imports so the
+// rc-compress: whether an output is worth saving, by its size against the original's. Used by
+// `saveQueueOutput` (the queue: right-click menu, drop zone, command line) and
+// `autoSaveCompressedMedia` (the main window) in src/routes/(root)/-save.ts; tested by scripts/test-output-size.mjs. Kept free of imports so the
 // test can load it on its own.
 
 /** Why an output is not saved: larger than the original, or exactly the same size */
@@ -26,4 +26,13 @@ export function outputSizeReason(
     return 'larger'
   }
   return null
+}
+
+/** How many finished queue items were not saved because of their size (see `outputSizeReason`) */
+export function countNotSavedBySize(
+  items: readonly { reason: string | null }[],
+) {
+  return items.filter(
+    (item) => item.reason === 'larger' || item.reason === 'notSmaller',
+  ).length
 }

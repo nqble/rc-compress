@@ -21,6 +21,7 @@ import {
 } from '@/tauri/commands/dropQueue'
 import { showItemInFileManager } from '@/tauri/commands/fs'
 import { formatBytes, getPlatform } from '@/utils/fs'
+import { countNotSavedBySize } from '@/utils/outputSize'
 import { cn } from '@/utils/tailwind'
 
 const { isMacOS } = getPlatform()
@@ -68,8 +69,13 @@ export function getSummary(items: readonly DropQueueItem[], isPaused = false) {
           })
         : t('queue.summary.cancelled', { count: cancelledCount })
     }
-    return failedCount
-      ? t('queue.summary.failed', { count: failedCount })
+    if (failedCount) {
+      return t('queue.summary.failed', { count: failedCount })
+    }
+    // Finished, but some outputs were not saved (no smaller, or larger with Skip larger outputs)
+    const notSavedCount = countNotSavedBySize(items)
+    return notSavedCount
+      ? t('queue.summary.notSaved', { count: notSavedCount })
       : t('queue.summary.complete')
   }
   const finishedCount = items.length - pendingCount
