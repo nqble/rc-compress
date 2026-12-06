@@ -575,6 +575,7 @@
   },
   "queue": {
     "notSavedLarger": "Tidak disimpan, karena ukurannya lebih besar dari aslinya.",
+    "notSavedNotSmaller": "Tidak disimpan, karena tidak dapat diperkecil.",
     "noSaveLocation": "Pilih lokasi penyimpanan untuk presetnya, di Pengaturan.",
     "chooseSaveLocation": "Pilih lokasi penyimpanan",
     "saveFailed": "Media yang dikompresi tidak dapat disimpan.",

@@ -575,6 +575,7 @@
   },
   "queue": {
     "notSavedLarger": "未儲存，因為比原始檔案大。",
+    "notSavedNotSmaller": "未儲存，因為無法將其變小。",
     "noSaveLocation": "請在「設定」中為其預設選擇儲存位置。",
     "chooseSaveLocation": "選擇儲存位置",
     "saveFailed": "無法儲存壓縮後的媒體。",

@@ -584,6 +584,7 @@
   },
   "queue": {
     "notSavedLarger": "Nie zapisano, ponieważ plik jest większy niż oryginał.",
+    "notSavedNotSmaller": "Nie zapisano, ponieważ nie udało się go zmniejszyć.",
     "noSaveLocation": "Wybierz miejsce zapisu dla jego ustawienia, w Ustawieniach.",
     "chooseSaveLocation": "Wybierz miejsce zapisu",
     "saveFailed": "Nie udało się zapisać skompresowanego pliku.",

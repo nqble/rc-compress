@@ -112,7 +112,7 @@ pub struct DropQueueItem {
     /// The command line job it belongs to (see `cli_server`), with that job's preset & output
     /// settings; `None` for media added in the app
     pub cli_job: Option<CliJob>,
-    /// Why it failed or was not saved, for the command line (`larger`, `noSaveLocation`,
+    /// Why it failed or was not saved, for the command line (`larger`, `notSmaller`, `noSaveLocation`,
     /// `saveFailed`, `accessDenied`, `compressFailed`); `message` is the same, translated
     pub reason: Option<String>,
     /// The error it failed with, as the command line shows it

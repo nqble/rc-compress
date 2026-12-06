@@ -1,5 +1,12 @@
 # Changelog
 
+### 0.2.0
+
+- **From compressO 4.3:** cut a video into clips, add audio tracks to a video, limit how many processor cores compressing uses, watched folders and JSON results in the command line and MCP server, and file sizes shown as Windows Explorer shows them.
+- **File naming templates** (Settings → Output): name copies with `{name}`, `{date}`, `{time}` and `{preset}`. The default stays `{name} (compressed)`, and your earlier setting carries over. With Replace original files on and the default naming, the file keeps its name.
+- **A file that can't get smaller is no longer saved** (a WAV, which is already uncompressed): the queue says so instead of writing a copy the same size.
+- **Fixed (from compressO):** dragging an image into the window no longer crashes on Windows, dropping into the tray works again, replacing originals works when the format changes, and update progress no longer jumps back.
+
 ### 0.1.7
 
 - **Right-click menu on macOS:** Finder → Quick Actions → Compress with rc-compress, Compress by…, Fit to size… and Remove metadata (Settings → Right-click Menu → Show in Finder's menu).

@@ -91,6 +91,7 @@ export type DropQueueItem = {
 
 export type DropQueueItemReason =
   | 'larger'
+  | 'notSmaller'
   | 'noSaveLocation'
   | 'saveFailed'
   | 'accessDenied'

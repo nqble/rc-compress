@@ -581,6 +581,7 @@
   },
   "queue": {
     "notSavedLarger": "No se ha guardado, ya que es más grande que el original.",
+    "notSavedNotSmaller": "No se guardó, ya que no se pudo hacer más pequeño.",
     "noSaveLocation": "Elija una ubicación de guardado para su ajuste preestablecido, en Ajustes.",
     "chooseSaveLocation": "Elegir una ubicación de guardado",
     "saveFailed": "No se pudo guardar el archivo comprimido.",

@@ -578,6 +578,7 @@
   },
   "queue": {
     "notSavedLarger": "Nicht gespeichert, da größer als das Original.",
+    "notSavedNotSmaller": "Nicht gespeichert, da die Datei nicht kleiner werden konnte.",
     "noSaveLocation": "Wählen Sie in den Einstellungen einen Speicherort für ihre Voreinstellung.",
     "chooseSaveLocation": "Speicherort wählen",
     "saveFailed": "Die komprimierten Medien konnten nicht gespeichert werden.",
