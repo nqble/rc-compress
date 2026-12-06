@@ -12,7 +12,7 @@ const source = readFileSync(
 const { outputText } = ts.transpileModule(source, {
   compilerOptions: { module: ts.ModuleKind.ESNext },
 })
-const { outputSizeReason } = await import(
+const { countNotSavedBySize, outputSizeReason } = await import(
   `data:text/javascript;base64,${Buffer.from(outputText).toString('base64')}`
 )
 
@@ -34,4 +34,15 @@ test('a larger output is skipped only when "Skip larger outputs" is on', () => {
 test('an unknown original size never blocks saving', () => {
   assert.equal(outputSizeReason(0, 0, false), null)
   assert.equal(outputSizeReason(0, 500, false), null)
+})
+
+test('the queue counts items not saved because of their size', () => {
+  const items = [
+    { reason: null },
+    { reason: 'notSmaller' },
+    { reason: 'larger' },
+    { reason: 'compressFailed' },
+  ]
+  assert.equal(countNotSavedBySize(items), 2)
+  assert.equal(countNotSavedBySize([{ reason: null }]), 0)
 })

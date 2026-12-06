@@ -1,7 +1,9 @@
 //! The Windows system tray (notification area) icon & its popover, like the macOS menu bar popover
 //! (see `macos::tray_popover`). Windows has no popover attached to tray icons, so the tray webview
 //! is a small borderless window placed at the icon (above a bottom taskbar, as Windows' own flyouts),
-//! hidden again when another window is clicked, unless pinned.
+//! hidden again when another window is clicked, unless pinned. A drag started in another window
+//! (e.g. a file from Explorer) keeps it open until the mouse button is released, so the file can be
+//! dropped on it.
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
@@ -24,6 +26,9 @@ const MARGIN: f64 = 1.0;
 /// A click on the tray icon this soon after the popover was hidden by that same click (it took the
 /// focus) leaves it closed, instead of opening it again
 const REOPEN_DELAY: Duration = Duration::from_millis(300);
+/// How often the mouse button is checked while it is held after the popover lost the focus (only
+/// then, so nothing runs while idle)
+const BUTTON_CHECK_INTERVAL: Duration = Duration::from_millis(50);
 
 #[derive(Default)]
 pub struct TrayPopoverState {
@@ -295,14 +300,78 @@ fn create_tray_window(app_handle: &AppHandle) -> Result<WebviewWindow, String> {
             if state.is_pinned.load(Ordering::SeqCst) || !event_window.is_tray_popover_visible() {
                 return;
             }
-            if let Ok(mut hidden_at) = state.hidden_at.lock() {
-                *hidden_at = Some(Instant::now());
+            if is_primary_button_down() {
+                // Maybe a drag from another window: decide once the button is released
+                let window = event_window.clone();
+                std::thread::spawn(move || hide_after_button_release(&window));
+                return;
             }
-            let _ = event_window.close_tray_popover();
+            hide_popover(&event_window);
         }
     });
 
     Ok(window)
+}
+
+/// Hidden because another window was clicked; remembered so that a click on the tray icon itself
+/// does not open it again at once (see `REOPEN_DELAY`)
+fn hide_popover(window: &WebviewWindow) {
+    if let Some(state) = window.app_handle().try_state::<TrayPopoverState>() {
+        if let Ok(mut hidden_at) = state.hidden_at.lock() {
+            *hidden_at = Some(Instant::now());
+        }
+    }
+    let _ = window.close_tray_popover();
+}
+
+/// Waits until the mouse button is up, then keeps the popover open when it was released over it (a
+/// file dropped on it), taking the focus back so the next click elsewhere hides it; otherwise hides it
+fn hide_after_button_release(window: &WebviewWindow) {
+    while is_primary_button_down() {
+        std::thread::sleep(BUTTON_CHECK_INTERVAL);
+    }
+    if !window.is_tray_popover_visible() {
+        return;
+    }
+    if is_cursor_over(window) {
+        let _ = window.set_focus();
+        return;
+    }
+    hide_popover(window);
+}
+
+/// Whether the primary mouse button (left, or right when the buttons are swapped) is held now
+fn is_primary_button_down() -> bool {
+    use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
+        GetAsyncKeyState, VK_LBUTTON, VK_RBUTTON,
+    };
+    use windows_sys::Win32::UI::WindowsAndMessaging::{GetSystemMetrics, SM_SWAPBUTTON};
+    // GetAsyncKeyState reads the physical button, so swapped buttons are taken into account here
+    let button = if unsafe { GetSystemMetrics(SM_SWAPBUTTON) } != 0 {
+        VK_RBUTTON
+    } else {
+        VK_LBUTTON
+    };
+    let state = unsafe { GetAsyncKeyState(button.into()) };
+    // The highest bit (the sign) is set while the button is held
+    state < 0
+}
+
+/// Whether the mouse cursor is inside the popover window
+fn is_cursor_over(window: &WebviewWindow) -> bool {
+    let (Ok(cursor), Ok(position), Ok(size)) = (
+        window.cursor_position(),
+        window.outer_position(),
+        window.outer_size(),
+    ) else {
+        return false;
+    };
+    let left = f64::from(position.x);
+    let top = f64::from(position.y);
+    cursor.x >= left
+        && cursor.x < left + f64::from(size.width)
+        && cursor.y >= top
+        && cursor.y < top + f64::from(size.height)
 }
 
 /// Creates the tray window on another thread: called from synchronous commands, which run on the

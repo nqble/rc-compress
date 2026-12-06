@@ -483,6 +483,7 @@ export async function saveCompressedMediaWithPrompt(mediaIndex?: number) {
  * Some outputs are always left for the Save button:
  * - pasted images, which only exist in the app's data folder (no original folder to save next to)
  * - outputs larger than their original, when "Skip larger outputs" is on
+ * - outputs exactly the size of their original, which saved nothing (see `outputSizeReason`)
  */
 export async function autoSaveCompressedMedia() {
   const { saveLargerOutputs } = settingsStore
@@ -500,6 +501,7 @@ export async function autoSaveCompressedMedia() {
   appProxy.state.isSaving = true
   const appDataDirectory = await appDataDir().catch(() => null)
   let largerCount = 0
+  let notSmallerCount = 0
 
   await saveCompressedMedia(
     (mediaFile) => {
@@ -513,10 +515,17 @@ export async function autoSaveCompressedMedia() {
         return null
       }
 
-      const originalSize = mediaFile.sizeInBytes ?? 0
-      const outputSize = mediaFile.compressedFile?.sizeInBytes ?? 0
-      if (!saveLargerOutputs && originalSize > 0 && outputSize > originalSize) {
+      const sizeReason = outputSizeReason(
+        mediaFile.sizeInBytes ?? 0,
+        mediaFile.compressedFile?.sizeInBytes ?? 0,
+        saveLargerOutputs,
+      )
+      if (sizeReason === 'larger') {
         largerCount++
+        return null
+      }
+      if (sizeReason === 'notSmaller') {
+        notSmallerCount++
         return null
       }
 
@@ -539,6 +548,9 @@ export async function autoSaveCompressedMedia() {
 
   if (largerCount > 0) {
     toast.info(t('save.largerSkipped', { count: largerCount }))
+  }
+  if (notSmallerCount > 0) {
+    toast.info(t('save.notSmallerSkipped', { count: notSmallerCount }))
   }
 }
 
