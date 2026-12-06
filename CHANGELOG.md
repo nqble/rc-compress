@@ -1,5 +1,11 @@
 # Changelog
 
+### 0.2.1
+
+- **Drag a file onto the tray panel on Windows** without pinning it first: the panel now stays open while you drag from Explorer.
+- **The queue says when files were not saved** ("Done, 1 not saved") instead of "Compression complete".
+- **The main window no longer saves a copy the same size** as the original (a WAV, which is already uncompressed), as the queue already did.
+
 ### 0.2.0
 
 - **From compressO 4.3:** cut a video into clips, add audio tracks to a video, limit how many processor cores compressing uses, watched folders and JSON results in the command line and MCP server, and file sizes shown as Windows Explorer shows them.
