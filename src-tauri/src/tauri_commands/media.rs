@@ -287,7 +287,7 @@ async fn compress_media_item(
         match compression {
             Ok(result) => {
                 log::info!(
-                    "[media] Compressed video '{}' ({} bytes)",
+                    "[media] Compressed '{}' ({} bytes)",
                     video_id,
                     result.file_metadata.as_ref().map(|m| m.size).unwrap_or(0)
                 );
