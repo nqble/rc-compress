@@ -575,6 +575,7 @@
   },
   "queue": {
     "notSavedLarger": "元のファイルより大きいため保存しませんでした。",
+    "notSavedNotSmaller": "小さくできなかったため、保存されませんでした。",
     "noSaveLocation": "「設定」でそのプリセットの保存場所を選択してください。",
     "chooseSaveLocation": "保存場所を選択",
     "saveFailed": "圧縮したメディアを保存できませんでした。",

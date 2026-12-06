@@ -581,6 +581,7 @@
   },
   "queue": {
     "notSavedLarger": "Non enregistré, car plus volumineux que l’original.",
+    "notSavedNotSmaller": "Non enregistré, car il n’a pas pu être réduit.",
     "noSaveLocation": "Choisissez un emplacement d’enregistrement pour son préréglage, dans les Réglages.",
     "chooseSaveLocation": "Choisir un emplacement d’enregistrement",
     "saveFailed": "Le média compressé n’a pas pu être enregistré.",

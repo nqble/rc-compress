@@ -578,6 +578,7 @@
   },
   "queue": {
     "notSavedLarger": "Not saved, as it is larger than the original.",
+    "notSavedNotSmaller": "Not saved, as it could not be made smaller.",
     "noSaveLocation": "Choose a save location for its preset, in Settings.",
     "chooseSaveLocation": "Choose a save location",
     "saveFailed": "The compressed media could not be saved.",

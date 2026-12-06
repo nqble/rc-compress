@@ -578,6 +578,7 @@
   },
   "queue": {
     "notSavedLarger": "Orijinalinden büyük olduğu için kaydedilmedi.",
+    "notSavedNotSmaller": "Daha küçük hale getirilemediği için kaydedilmedi.",
     "noSaveLocation": "Ayarlar’da ön ayarı için bir kaydetme konumu seçin.",
     "chooseSaveLocation": "Kaydetme konumu seçin",
     "saveFailed": "Sıkıştırılan medya kaydedilemedi.",

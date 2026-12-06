@@ -21,6 +21,7 @@ import {
 } from '@/utils/fileNameTemplate'
 import { formatBytes, getParentDirectory } from '@/utils/fs'
 import { templateForSave } from '@/utils/outputFileName'
+import { outputSizeReason } from '@/utils/outputSize'
 import {
   getPresetNameForTemplate,
   getPresetOutput,
@@ -709,7 +710,7 @@ export async function saveQueueOutput(
   }: { groupKey: string; topFolders: Map<string, Promise<string>> },
 ): Promise<
   | { savedPaths: string[]; replacedOriginal: boolean }
-  | { reason: 'no-save-location' | 'larger' | 'failed' }
+  | { reason: 'no-save-location' | 'larger' | 'notSmaller' | 'failed' }
 > {
   const settings = output.settings ?? {}
   const outputSize = output.outputs.reduce(
@@ -745,12 +746,13 @@ export async function saveQueueOutput(
     settings.preserveFolderStructure ?? settingsStore.preserveFolderStructure
   const replaceOriginalFiles =
     settings.replaceOriginalFiles ?? settingsStore.replaceOriginalFiles
-  if (
-    !saveLargerOutputs &&
-    output.originalSize > 0 &&
-    outputSize > output.originalSize
-  ) {
-    return { reason: 'larger' }
+  const sizeReason = outputSizeReason(
+    output.originalSize,
+    outputSize,
+    saveLargerOutputs,
+  )
+  if (sizeReason) {
+    return { reason: sizeReason }
   }
   if (!output.outputs.length) {
     return { reason: 'failed' }

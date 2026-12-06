@@ -78,6 +78,7 @@ import {
   videoTargetSizeInMB,
 } from '@/utils/compressBy'
 import { getOutputFileName } from '@/utils/fs'
+import type { OutputSizeReason } from '@/utils/outputSize'
 import {
   DROP_ZONE_PRESET_SETTINGS,
   getPresetOutput,
@@ -97,6 +98,13 @@ let isRunning = false
 
 const wait = (milliseconds: number) =>
   new Promise((resolve) => setTimeout(resolve, milliseconds))
+
+/** Why an output was not saved, as the queue shows it */
+function notSavedMessage(reason: OutputSizeReason) {
+  return reason === 'notSmaller'
+    ? t('queue.notSavedNotSmaller')
+    : t('queue.notSavedLarger')
+}
 
 /** Whether a media is still to be compressed (not cancelled or removed) */
 async function isStillCompressing(id: string) {
@@ -391,7 +399,7 @@ export async function reportSaved(
     if (savedPath && settingsStore.copyOutputToClipboard && !item.cliJob) {
       copyFilesToClipboard([{ path: savedPath }]).catch(() => {})
     }
-  } else if (saved.reason === 'larger') {
+  } else if (saved.reason === 'larger' || saved.reason === 'notSmaller') {
     // Nothing can save it later from the command line, so it is not kept
     if (item.cliJob) deleteFile(outputMetadata.path).catch(() => {})
     await updateDropQueueItem(item.id, {
@@ -400,8 +408,8 @@ export async function reportSaved(
       outputSize: outputMetadata.size,
       // Kept until the item is cleared, which deletes it
       outputPaths: item.cliJob ? [] : [outputMetadata.path],
-      message: t('queue.notSavedLarger'),
-      reason: 'larger',
+      message: notSavedMessage(saved.reason),
+      reason: saved.reason,
     }).catch(() => {})
   } else {
     await updateDropQueueItem(item.id, {
@@ -573,7 +581,7 @@ async function compressQueueItem(item: DropQueueItem) {
           () => {},
         )
       }
-    } else if (saved.reason === 'larger') {
+    } else if (saved.reason === 'larger' || saved.reason === 'notSmaller') {
       // Nothing can save it later from the command line, so it is not kept
       if (item.cliJob) {
         for (const file of outputFiles) deleteFile(file.path).catch(() => {})
@@ -585,8 +593,8 @@ async function compressQueueItem(item: DropQueueItem) {
         clipCount: clips.length,
         // Kept until the item is cleared, which deletes them
         outputPaths: item.cliJob ? [] : outputFiles.map((file) => file.path),
-        message: t('queue.notSavedLarger'),
-        reason: 'larger',
+        message: notSavedMessage(saved.reason),
+        reason: saved.reason,
       })
     } else {
       await update({

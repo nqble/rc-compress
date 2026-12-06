@@ -581,6 +581,7 @@
   },
   "queue": {
     "notSavedLarger": "Não salvo, pois é maior que o original.",
+    "notSavedNotSmaller": "Não salvo, pois não foi possível reduzi-lo.",
     "noSaveLocation": "Escolha um local de salvamento para a sua predefinição, nas Configurações.",
     "chooseSaveLocation": "Escolher um local de salvamento",
     "saveFailed": "Não foi possível salvar a mídia comprimida.",

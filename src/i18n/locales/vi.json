@@ -575,6 +575,7 @@
   },
   "queue": {
     "notSavedLarger": "Không được lưu vì lớn hơn tệp gốc.",
+    "notSavedNotSmaller": "Không lưu vì không thể làm nhỏ hơn.",
     "noSaveLocation": "Hãy chọn vị trí lưu cho cài đặt sẵn của nó, trong Cài đặt.",
     "chooseSaveLocation": "Chọn vị trí lưu",
     "saveFailed": "Không thể lưu tệp đã nén.",

@@ -581,6 +581,7 @@
   },
   "queue": {
     "notSavedLarger": "Non salvato, perché è più grande dell’originale.",
+    "notSavedNotSmaller": "Non salvato, perché non è stato possibile ridurlo.",
     "noSaveLocation": "Scegli una posizione di salvataggio per la sua preimpostazione, nelle Impostazioni.",
     "chooseSaveLocation": "Scegli una posizione di salvataggio",
     "saveFailed": "Non è stato possibile salvare il contenuto compresso.",
