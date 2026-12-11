@@ -35,6 +35,7 @@
     "test:remove-metadata": "node --test scripts/test-remove-metadata.mjs",
     "test:output-file-name": "node --test scripts/test-output-file-name.mjs",
     "test:output-size": "node --test scripts/test-output-size.mjs",
+    "test:cli-command-name": "node --test scripts/test-cli-command-name.mjs",
     "test:pdf-levels": "node --test scripts/test-pdf-levels.mjs",
     "test:compressible": "node --test scripts/test-compressible.mjs",
     "test:menu-notice": "node --test scripts/test-menu-notice.mjs",

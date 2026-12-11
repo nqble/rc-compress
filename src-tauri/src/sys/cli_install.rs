@@ -6,9 +6,16 @@
 //!   (the installer does the same, see `windows/hooks.nsh`)
 //! - Linux: `/usr/bin/compresso` from the .deb package, or for an AppImage a script in
 //!   `~/.local/bin` that runs the AppImage's command line (see `--cli` in `main.rs`)
+//!
+//! rc-compress: the same command is also installed as `rc-compress` (`EXTRA_COMMAND`), next to
+//! `compresso` in each of these places; `compresso` stays, as compressO's name.
 use std::path::{Path, PathBuf};
 
 use serde::Serialize;
+
+/// rc-compress's own name for the command, installed next to `compresso`. Must match
+/// `windows/hooks.nsh` and `linux/postinst.sh` & `linux/prerm.sh`
+const EXTRA_COMMAND: &str = "rc-compress";
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -77,12 +84,21 @@ mod platform {
     use std::process::Command;
 
     const LINK: &str = "/usr/local/bin/compresso";
+    const LINK_FOLDER: &str = "/usr/local/bin";
+
+    fn extra_link() -> PathBuf {
+        Path::new(LINK_FOLDER).join(EXTRA_COMMAND)
+    }
 
     pub fn status() -> CliInstallStatus {
         let link = Path::new(LINK);
         let Some(cli) = bundled_cli() else {
             return unavailable();
         };
+        // Installed before `rc-compress` was added: installing again adds it
+        if link.exists() && std::fs::symlink_metadata(extra_link()).is_err() {
+            return install_status("broken", link, true);
+        }
         let Ok(target) = std::fs::read_link(link) else {
             return install_status(
                 if link.exists() {
@@ -147,16 +163,18 @@ mod platform {
     pub fn install() -> Result<(), String> {
         let cli = bundled_cli().ok_or("The command line tool is missing from the app")?;
         run_privileged(&format!(
-            "mkdir -p /usr/local/bin && ln -sfn {} {LINK}",
-            shell_quote(&cli)
+            "mkdir -p {LINK_FOLDER} && ln -sfn {cli} {LINK} && ln -sfn {cli} {extra}",
+            cli = shell_quote(&cli),
+            extra = shell_quote(&extra_link()),
         ))
     }
 
     pub fn uninstall() -> Result<(), String> {
-        if std::fs::symlink_metadata(LINK).is_err() {
+        let extra = extra_link();
+        if std::fs::symlink_metadata(LINK).is_err() && std::fs::symlink_metadata(&extra).is_err() {
             return Ok(());
         }
-        run_privileged(&format!("rm -f {LINK}"))
+        run_privileged(&format!("rm -f {LINK} {}", shell_quote(&extra)))
     }
 }
 
@@ -168,6 +186,11 @@ mod platform {
 
     /// `CREATE_NO_WINDOW`: PowerShell runs without a console window
     const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+
+    /// `rc-compress.exe`, the command's second name (see `EXTRA_COMMAND`)
+    fn extra_exe() -> String {
+        format!("{EXTRA_COMMAND}.exe")
+    }
 
     /// The `bin` folder of the install folder, added to the PATH
     fn bin_dir() -> Option<PathBuf> {
@@ -218,7 +241,8 @@ mod platform {
             return unavailable();
         };
         let command = bin.join("compresso.exe");
-        let state = match (command.is_file(), has_entry(&user_path(), &bin)) {
+        let has_commands = command.is_file() && bin.join(extra_exe()).is_file();
+        let state = match (has_commands, has_entry(&user_path(), &bin)) {
             (true, true) => "installed",
             (false, false) => "notInstalled",
             _ => "broken",
@@ -231,6 +255,7 @@ mod platform {
         let bin = bin_dir().ok_or("The install folder could not be found")?;
         std::fs::create_dir_all(&bin).map_err(|err| err.to_string())?;
         std::fs::copy(&cli, bin.join("compresso.exe")).map_err(|err| err.to_string())?;
+        std::fs::copy(&cli, bin.join(extra_exe())).map_err(|err| err.to_string())?;
         let path = user_path();
         if !has_entry(&path, &bin) {
             let entry = bin.display().to_string();
@@ -259,6 +284,7 @@ mod platform {
             set_user_path(&kept.join(";"))?;
         }
         let _ = std::fs::remove_file(bin.join("compresso.exe"));
+        let _ = std::fs::remove_file(bin.join(extra_exe()));
         let _ = std::fs::remove_dir(&bin);
         Ok(())
     }
@@ -279,6 +305,11 @@ mod platform {
     /// `~/.local/bin/compresso`, for an AppImage
     fn script_path() -> Option<PathBuf> {
         Some(PathBuf::from(std::env::var_os("HOME")?).join(".local/bin/compresso"))
+    }
+
+    /// `~/.local/bin/rc-compress`, the same script under the command's second name
+    fn extra_script_path() -> Option<PathBuf> {
+        Some(script_path()?.with_file_name(EXTRA_COMMAND))
     }
 
     fn script(appimage: &Path) -> String {
@@ -306,8 +337,11 @@ mod platform {
         let Some(path) = script_path() else {
             return unavailable();
         };
+        let extra = extra_script_path().and_then(|extra| std::fs::read_to_string(extra).ok());
         let state = match std::fs::read_to_string(&path) {
-            Ok(text) if text == script(&appimage) => "installed",
+            Ok(text) if text == script(&appimage) && extra.as_deref() == Some(text.as_str()) => {
+                "installed"
+            }
             Ok(_) => "broken",
             Err(_) => "notInstalled",
         };
@@ -321,16 +355,26 @@ mod platform {
         if let Some(directory) = path.parent() {
             std::fs::create_dir_all(directory).map_err(|err| err.to_string())?;
         }
-        std::fs::write(&path, script(&appimage)).map_err(|err| err.to_string())?;
-        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o755))
-            .map_err(|err| err.to_string())
+        let extra = extra_script_path().ok_or("The home folder could not be found")?;
+        for command in [&path, &extra] {
+            std::fs::write(command, script(&appimage)).map_err(|err| err.to_string())?;
+            std::fs::set_permissions(command, std::fs::Permissions::from_mode(0o755))
+                .map_err(|err| err.to_string())?;
+        }
+        Ok(())
     }
 
     pub fn uninstall() -> Result<(), String> {
         let path = script_path().ok_or("The home folder could not be found")?;
-        match std::fs::remove_file(&path) {
-            Err(err) if err.kind() != std::io::ErrorKind::NotFound => Err(err.to_string()),
-            _ => Ok(()),
+        let extra = extra_script_path().ok_or("The home folder could not be found")?;
+        for command in [&path, &extra] {
+            if let Err(err) = std::fs::remove_file(command) {
+                // Already gone is fine
+                if err.kind() != std::io::ErrorKind::NotFound {
+                    return Err(err.to_string());
+                }
+            }
         }
+        Ok(())
     }
 }

@@ -2,7 +2,8 @@
 ;
 ; The `compresso` command (see `src/sys/cli_install.rs`): a copy of the command line tool in the
 ; `bin` folder of the install folder, which is added to the user's PATH. The folder is passed to
-; PowerShell in an environment variable, so no path needs quoting.
+; PowerShell in an environment variable, so no path needs quoting. rc-compress: also copied as
+; `rc-compress.exe` (EXTRA_COMMAND in cli_install.rs), the command's second name.
 
 ; rc-compress: its entry in Windows Explorer's right-click menu, added by the installer and removed
 ; by the uninstaller (inserted into the two hooks below). It is a submenu of the classic menu (on Windows 11: Show more options):
@@ -111,6 +112,7 @@
   !insertmacro RC_MENU_INSTALL
   CreateDirectory "$INSTDIR\bin"
   CopyFiles /SILENT "$INSTDIR\compresso-cli.exe" "$INSTDIR\bin\compresso.exe"
+  CopyFiles /SILENT "$INSTDIR\compresso-cli.exe" "$INSTDIR\bin\rc-compress.exe"
   System::Call 'Kernel32::SetEnvironmentVariable(t "COMPRESSO_BIN", t "$INSTDIR\bin")i'
   nsExec::Exec `powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command "$$bin = $$env:COMPRESSO_BIN; $$path = [Environment]::GetEnvironmentVariable('Path', 'User'); $$entries = @(([string]$$path) -split ';' | Where-Object { $$_ -ne '' }); if (-not ($$entries | Where-Object { $$_.TrimEnd('\') -ieq $$bin })) { [Environment]::SetEnvironmentVariable('Path', (($$entries + $$bin) -join ';'), 'User') }"`
   Pop $0
@@ -122,5 +124,6 @@
   nsExec::Exec `powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command "$$bin = $$env:COMPRESSO_BIN; $$path = [Environment]::GetEnvironmentVariable('Path', 'User'); if ($$path) { $$kept = @($$path -split ';' | Where-Object { $$_ -ne '' -and $$_.TrimEnd('\') -ine $$bin }); [Environment]::SetEnvironmentVariable('Path', ($$kept -join ';'), 'User') }"`
   Pop $0
   Delete "$INSTDIR\bin\compresso.exe"
+  Delete "$INSTDIR\bin\rc-compress.exe"
   RMDir "$INSTDIR\bin"
 !macroend
