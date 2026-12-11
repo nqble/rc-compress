@@ -241,6 +241,48 @@ pub fn set_tray_progress(app_handle: &AppHandle, progress: f64) -> Result<(), St
         .map_err(|err| err.to_string())
 }
 
+/// Used when no monitor is known: on no monitor, so tao uses its fallback (see `hidden_start_position`)
+const NO_MONITOR_POSITION: (f64, f64) = (-10_000.0, -10_000.0);
+
+/// A monitor's area in physical pixels & its scale factor, as `hidden_start_position` needs them
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct MonitorArea {
+    x: i32,
+    y: i32,
+    width: u32,
+    scale_factor: f64,
+}
+
+impl MonitorArea {
+    fn of(monitor: &tauri::Monitor) -> Self {
+        Self {
+            x: monitor.position().x,
+            y: monitor.position().y,
+            width: monitor.size().width,
+            scale_factor: monitor.scale_factor(),
+        }
+    }
+}
+
+/// Where the tray window is built (logical pixels) so its brief first show is out of sight: at the
+/// right edge of the rightmost monitor, so it lies past every screen. Not simply far off-screen
+/// (e.g. -10000, -10000): tao places a window whose position is on no monitor at Windows' default
+/// spot instead, on screen, so it flashed there while the app started (e.g. from the right-click
+/// menu). With no monitor known, tao's fallback is all that is left.
+fn hidden_start_position(monitors: &[MonitorArea]) -> (f64, f64) {
+    let Some(rightmost) = monitors
+        .iter()
+        .max_by_key(|monitor| i64::from(monitor.x) + i64::from(monitor.width))
+    else {
+        return NO_MONITOR_POSITION;
+    };
+    let right_edge = f64::from(rightmost.x) + f64::from(rightmost.width);
+    (
+        right_edge / rightmost.scale_factor,
+        f64::from(rightmost.y) / rightmost.scale_factor,
+    )
+}
+
 /// The system's light or dark mode for apps, which the popover follows
 fn system_theme() -> Theme {
     if crate::win::theme::apps_use_dark_mode() {
@@ -251,6 +293,13 @@ fn system_theme() -> Theme {
 }
 
 fn create_tray_window(app_handle: &AppHandle) -> Result<WebviewWindow, String> {
+    let monitors: Vec<MonitorArea> = app_handle
+        .available_monitors()
+        .unwrap_or_default()
+        .iter()
+        .map(MonitorArea::of)
+        .collect();
+    let (hidden_x, hidden_y) = hidden_start_position(&monitors);
     let window = WebviewWindowBuilder::new(
         app_handle,
         TRAY_WINDOW_LABEL,
@@ -270,8 +319,8 @@ fn create_tray_window(app_handle: &AppHandle) -> Result<WebviewWindow, String> {
     // Build it shown, then hide it below. Wry registers WebView2's native file-drop target while
     // the window is created; when a dynamically created window starts hidden, WebView2's child
     // windows are not ready yet and drag & drop stays broken after the window is shown later.
-    // The off-screen position keeps this first show out of sight (see tauri#14643 / wry#1639).
-    .position(-10_000.0, -10_000.0)
+    // An off-screen position keeps this first show out of sight (see tauri#14643 / wry#1639).
+    .position(hidden_x, hidden_y)
     .visible(true)
     .focused(false)
     .inner_size(TRAY_WINDOW_WIDTH, TRAY_WINDOW_HEIGHT)
@@ -485,4 +534,44 @@ fn disable_tray_icon(app_handle: &AppHandle) -> Result<(), String> {
     }
 
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn monitor(x: i32, y: i32, width: u32, scale_factor: f64) -> MonitorArea {
+        MonitorArea {
+            x,
+            y,
+            width,
+            scale_factor,
+        }
+    }
+
+    #[test]
+    fn hidden_position_is_past_the_right_edge_of_a_single_monitor() {
+        let position = hidden_start_position(&[monitor(0, 0, 1920, 1.0)]);
+        assert_eq!(position, (1920.0, 0.0));
+    }
+
+    #[test]
+    fn hidden_position_uses_the_rightmost_monitor_and_its_scale() {
+        // A 4K screen at 150% to the right of a 1080p one at 100%, a little lower
+        let monitors = [monitor(1920, 200, 3840, 1.5), monitor(0, 0, 1920, 1.0)];
+        let (x, y) = hidden_start_position(&monitors);
+        assert_eq!((x * 1.5, y * 1.5), (5760.0, 200.0));
+    }
+
+    #[test]
+    fn hidden_position_handles_a_monitor_left_of_the_primary() {
+        let monitors = [monitor(-2560, 0, 2560, 1.0), monitor(0, 0, 1920, 1.25)];
+        let (x, _) = hidden_start_position(&monitors);
+        assert_eq!(x * 1.25, 1920.0);
+    }
+
+    #[test]
+    fn hidden_position_without_monitors_leaves_the_placing_to_tao() {
+        assert_eq!(hidden_start_position(&[]), NO_MONITOR_POSITION);
+    }
 }
