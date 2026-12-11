@@ -380,10 +380,13 @@ mod tests {
         let mut files: Vec<String> = files_in(&root)
             .into_iter()
             .map(|path| {
-                path.strip_prefix(&root)
-                    .unwrap()
-                    .to_string_lossy()
-                    .to_string()
+                // Joined with `/` on every system (Windows' paths use `\`)
+                let relative = path.strip_prefix(&root).unwrap();
+                let parts: Vec<String> = relative
+                    .components()
+                    .map(|part| part.as_os_str().to_string_lossy().to_string())
+                    .collect();
+                parts.join("/")
             })
             .collect();
         files.sort();
