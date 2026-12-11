@@ -393,11 +393,16 @@ mod tests {
         assert_eq!(ids, sorted);
     }
 
-    // Nautilus passes bare names and the AppImage changes folder, so the app must get full paths
+    // Nautilus passes bare names and the AppImage changes folder, so the app must get full paths.
+    // Runs the script with `sh`, so not on Windows
+    #[cfg(unix)]
     #[test]
     fn a_nautilus_script_passes_full_paths() {
         let folder = std::env::temp_dir().join(format!("rc-nautilus-{}", std::process::id()));
         std::fs::create_dir_all(&folder).unwrap();
+        // The script prints the folder as `$PWD` sees it, with links resolved (on macOS the temporary
+        // folder `/var/...` is a link to `/private/var/...`)
+        let folder = std::fs::canonicalize(&folder).unwrap();
         let script = nautilus_script(PathBuf::from("check"), "printf", "'%s\\n'");
         let script_path = folder.join("check.sh");
         std::fs::write(&script_path, script.contents).unwrap();
