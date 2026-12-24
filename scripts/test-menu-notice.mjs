@@ -138,6 +138,18 @@ test('one file that failed can be tried again', () => {
   )
 })
 
+test('a preset that asks where to save: the copy waits in the app, so trying again is no use', () => {
+  const summary = summarize([
+    item('a', 'failed', { reason: 'noSaveLocation', message: 'Choose' }),
+  ])
+  assert.deepEqual(summary, {
+    state: 'needsSaving',
+    name: 'a.mp4',
+    message: 'Choose',
+  })
+  assert.equal(closeDelay(summary, 0), 30000)
+})
+
 test('stopped: the notice has nothing to say', () => {
   assert.deepEqual(summarize([item('a', 'cancelled')]), { state: 'stopped' })
   const summary = summarize([saved('a', 500), item('b', 'cancelled')])

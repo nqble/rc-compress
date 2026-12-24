@@ -70,7 +70,7 @@ export type DropQueueItem = {
   /** Saved in this format instead of the preset's, chosen when trying again */
   convertTo: string | null
   /**
-   * "Compress by N%" in the right-click menu: compressed to a size this much smaller than the
+   * "Make smaller by N%" in the right-click menu: compressed to a size this much smaller than the
    * original (see `utils/compressBy.ts`), with the Quick Compress presets' other settings
    */
   targetPercent: number | null

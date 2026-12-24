@@ -182,6 +182,7 @@ pub fn quick_compress(
 ) {
     log::info!("[explorer-menu] {} of {} files or folders", action_label(&menu), paths.len());
     // Before the files are queued, as the notice shows the media added from now on
+    let _reading = crate::sys::menu_notice::ReadingFiles::start();
     crate::sys::menu_notice::show(app_handle);
     // Also allows the app to read them (asset scopes), as for dropped files & folders
     let (files, unreadable) =
@@ -189,10 +190,8 @@ pub fn quick_compress(
     let (compressible, skipped) = split_compressible(files);
     let skipped = skipped + unreadable;
     if compressible.is_empty() {
-        // An empty folder has nothing to say a note about
-        if skipped > 0 {
-            note_skipped_files(app_handle, skipped);
-        }
+        // An empty folder counts as one, so the notice says why nothing happens
+        note_skipped_files(app_handle, skipped.max(1));
         return;
     }
     if let Ok(mut last_queued) = LAST_QUEUED.lock() {

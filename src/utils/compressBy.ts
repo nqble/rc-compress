@@ -1,4 +1,4 @@
-// "Compress by N%" in the right-click menu (see `explorer_menu.rs`): the target size that makes a file N% smaller, in
+// "Make smaller by N%" in the right-click menu (see `explorer_menu.rs`): the target size that makes a file N% smaller, in
 // the units compressO's target-size compression takes (MB for videos and audio, see `targetSize.ts`; KB for images,
 // see `imageTargetSize.ts`; both counted in thousands). Kept free of imports so `scripts/test-compress-by.mjs` can run
 // it; the smallest image size must match MIN_IMAGE_TARGET_SIZE_IN_KB there.
@@ -45,11 +45,11 @@ export function imageTargetSizeInKB(sizeInBytes: number, percent: number) {
 
 /**
  * "Fit to size" in the right-click menu: the sizes it offers, in MB; must match `explorer_menu.rs` and `hooks.nsh`
- * (`scripts/test-compress-by.mjs` checks all three). "Your size" is `settingsStore.quickCompressFitSizeInMB`.
+ * (`scripts/test-compress-by.mjs` checks all three). The user's own size is `settingsStore.quickCompressFitSizeInMB`.
  */
 export const FIT_SIZES_IN_MB = [20, 25]
 
-/** The default of "Your size", in MB */
+/** The default of The user's own size, in MB */
 export const DEFAULT_CUSTOM_FIT_SIZE_IN_MB = 50
 
 /**

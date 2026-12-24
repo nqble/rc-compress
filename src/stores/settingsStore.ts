@@ -267,7 +267,7 @@ function readPdfLevel(): PdfLevel {
   return isPdfLevel(stored) ? stored : DEFAULT_PDF_LEVEL
 }
 
-/** The stored "Your size" of Fit to size, or its default when none (or no valid one) is stored */
+/** The stored The user's own size of Fit to size, or its default when none (or no valid one) is stored */
 function readFitSizeInMB() {
   const stored = Number(
     localStorage.getItem(constants.quickCompressFitSizeInMB),

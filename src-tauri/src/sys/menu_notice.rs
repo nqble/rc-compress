@@ -5,7 +5,7 @@
 //!
 //! Windows & macOS can turn it off (Settings -> Right-click Menu): the tray icon shows the progress as well.
 //! Linux has no tray icon, so there it is always on.
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::Mutex;
 
 use tauri::{
@@ -42,6 +42,25 @@ static IS_OPENING: AtomicBool = AtomicBool::new(false);
 
 /// Set once the page has shown the window (see `fit_menu_notice`): shown before, it is an empty black box
 static IS_PAGE_READY: AtomicBool = AtomicBool::new(false);
+
+/// The launches whose files are being read (a large folder takes a while), before they are queued
+static READING: AtomicUsize = AtomicUsize::new(0);
+
+/// Keeps the notice open, & so the app it may be the only sign of, until dropped (see `close_menu_notice`)
+pub struct ReadingFiles(());
+
+impl ReadingFiles {
+    pub fn start() -> Self {
+        READING.fetch_add(1, Ordering::SeqCst);
+        Self(())
+    }
+}
+
+impl Drop for ReadingFiles {
+    fn drop(&mut self) {
+        READING.fetch_sub(1, Ordering::SeqCst);
+    }
+}
 
 pub fn is_enabled() -> bool {
     cfg!(target_os = "linux") || IS_ENABLED.load(Ordering::SeqCst)
@@ -234,6 +253,11 @@ pub fn hide_menu_notice(app_handle: AppHandle) {
 /// hidden & no tray icon, has nothing left to show, so it quits, as it would once its window is closed.
 #[tauri::command]
 pub fn close_menu_notice(app_handle: AppHandle) {
+    // Another launch's files joined it meanwhile, or are about to
+    let is_reading = READING.load(Ordering::SeqCst) > 0;
+    if is_reading || crate::tauri_commands::drop_queue::is_quick_compress_active(&app_handle) {
+        return;
+    }
     if let Some(window) = app_handle.get_webview_window(MENU_NOTICE_WINDOW_LABEL) {
         let _ = window.destroy();
     }

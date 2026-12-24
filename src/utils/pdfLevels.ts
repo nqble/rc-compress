@@ -29,7 +29,7 @@ type PdfMenuChoice = {
 
 /**
  * The size, in bytes, a PDF of `originalSize` bytes must fit within, or `null` when the menu asked for none
- * (Quick Compress); `customFitMb` is "Your size"
+ * (Quick Compress); `customFitMb` is The user's own size
  */
 export function pdfTargetBytes(
   choice: PdfMenuChoice,

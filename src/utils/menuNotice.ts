@@ -60,6 +60,8 @@ export type NoticeSummary =
       message: string | null
       error: string | null
     }
+  /** Compressed, but its preset asks where to save, which only the app can */
+  | { state: 'needsSaving'; name: string; message: string | null }
   | { state: 'stopped' }
 
 const FINISHED = new Set(['done', 'failed', 'cancelled'])
@@ -120,6 +122,9 @@ function summarizeNotSaved(items: NoticeItem[]): NoticeSummary {
   const [first] = items
   const name = fileName(first.path)
   if (failed.length === 0) return { state: 'notSmaller', name }
+  if (failed.every((item) => item.reason === 'noSaveLocation')) {
+    return { state: 'needsSaving', name, message: failed[0].message ?? null }
+  }
   const ids = failed.map((item) => item.id)
   const count = failed.length
   if (failed.every((item) => item.reason === 'lossless')) {
@@ -185,6 +190,7 @@ export function closeDelay(
       return 0
     case 'failed':
     case 'lossless':
+    case 'needsSaving':
       return CLOSE_AFTER_CHOICE_MS
     default:
       return CLOSE_AFTER_MS

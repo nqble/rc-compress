@@ -100,12 +100,12 @@ pub struct DropQueueItem {
     /// Added with "Quick Compress" in the file manager's right-click menu (see
     /// `sys::explorer_menu`): compressed with the Quick Compress presets, not the drop zone's
     pub quick_compress: bool,
-    /// "Compress by N%" in the right-click menu: compressed to a size this much smaller than the
+    /// "Make smaller by N%" in the right-click menu: compressed to a size this much smaller than the
     /// original, with the Quick Compress presets' other settings
     pub target_percent: Option<u8>,
     /// "Fit to size" in the right-click menu: compressed to fit within this many MB
     pub fit_to_mb: Option<u16>,
-    /// "Fit to size > Your size": within the size set in the app (Settings -> Right-click Menu)
+    /// "Fit to" the user's size: within the size set in the app (Settings -> Right-click Menu)
     pub fit_to_custom: bool,
     /// "Remove metadata" in the right-click menu: copied without its metadata, not compressed
     pub remove_metadata: bool,
@@ -316,7 +316,7 @@ pub fn add_to_queue_from(
     add_items(app_handle, paths, is_supported, source);
 }
 
-/// Queues media chosen in the file manager's right-click menu ("Quick Compress", "Compress by N%", "Fit to size",
+/// Queues media chosen in the file manager's right-click menu ("Quick Compress", "Make smaller by N%", "Fit to",
 /// "Remove metadata", from `menu`): files already collected from the chosen files & folders, and checked (see
 /// `sys::explorer_menu::quick_compress`)
 pub fn add_files_to_quick_compress_queue(
@@ -387,7 +387,7 @@ impl MenuChoice {
 }
 
 /// Whether the file is already waiting or being compressed the same way. Another choice in the
-/// right-click menu (e.g. "Remove metadata" while "Compress by 50%" runs) is another copy.
+/// right-click menu (e.g. "Remove metadata" while "Make smaller by 50%" runs) is another copy.
 fn is_already_queued(items: &[DropQueueItem], path: &str, menu: Option<MenuChoice>) -> bool {
     items.iter().any(|item| {
         item.path == path && is_active(item) && (menu.is_none() || MenuChoice::of(item) == menu)
@@ -609,6 +609,12 @@ pub fn cancel_drop_queue(app_handle: AppHandle) {
     // Stopped, so nothing is left to resume
     set_paused(&app_handle, false);
     cancel_items(&app_handle, |_| true);
+}
+
+/// Whether media chosen in the right-click menu is waiting or being compressed
+pub fn is_quick_compress_active(app_handle: &AppHandle) -> bool {
+    let items = get_drop_queue(app_handle.clone());
+    items.iter().any(|item| item.quick_compress && is_active(item))
 }
 
 /// Cancels the media chosen in the right-click menu, from its notice (see `sys::menu_notice`)

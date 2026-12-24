@@ -77,10 +77,14 @@ function useEarlierIds() {
 function useCloseAfter(delay: number | null) {
   useEffect(() => {
     if (delay === null) return
-    const timer = setTimeout(() => {
-      closeMenuNotice().catch(() => {})
-    }, delay)
-    return () => clearTimeout(timer)
+    // Again if it stays open: it isn't closed while another launch's files are being read
+    const timer = setInterval(
+      () => {
+        closeMenuNotice().catch(() => {})
+      },
+      Math.max(delay, 100),
+    )
+    return () => clearInterval(timer)
   }, [delay])
 }
 
@@ -126,6 +130,20 @@ function ShowInFolder({ path }: { path: string | null }) {
       }}
     >
       {t('menuNotice.showInFolder')}
+    </Button>
+  )
+}
+
+function OpenApp() {
+  const { t } = useTranslation()
+  return (
+    <Button
+      size="sm"
+      onPress={() => {
+        openMainWindowFromNotice().catch(() => {})
+      }}
+    >
+      {t('dropZone.openApp')}
     </Button>
   )
 }
@@ -176,14 +194,7 @@ function compressingContent(
         >
           {t('queue.stop')}
         </Button>
-        <Button
-          size="sm"
-          onPress={() => {
-            openMainWindowFromNotice().catch(() => {})
-          }}
-        >
-          {t('dropZone.openApp')}
-        </Button>
+        <OpenApp />
       </>
     ),
   }
@@ -281,6 +292,12 @@ function useNoticeContent(
             convertTo="mp3"
           />
         ),
+      }
+    case 'needsSaving':
+      return {
+        title: summary.name,
+        detail: summary.message ?? undefined,
+        buttons: <OpenApp />,
       }
     case 'failed':
       return failedContent(t, summary, isWhyShown, () => setIsWhyShown(true))
