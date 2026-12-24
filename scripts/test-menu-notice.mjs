@@ -59,3 +59,17 @@ test('the notice closes itself once done, or when no media ever arrives', () => 
   assert.equal(closeDelay(summarize([]), 2), 4000)
   assert.equal(closeDelay(summarize([]), 0), 15000)
 })
+
+test('files not saved because they got no smaller are not counted as compressed', () => {
+  const items = [
+    item('a', 'done'),
+    { ...item('b', 'done'), reason: 'notSmaller' },
+    { ...item('c', 'done'), reason: 'larger' },
+  ]
+  assert.deepEqual(summarize(items), {
+    state: 'done',
+    done: 1,
+    failed: 0,
+    notSaved: 2,
+  })
+})

@@ -692,6 +692,8 @@ export type QueueOutput = {
    * `CliJob`); each one left out (`null`) follows them
    */
   settings?: QueueSaveSettings | null
+  /** Asked for something else than a smaller file ("Remove metadata"), so its size doesn't matter */
+  isSavedAtAnySize?: boolean
 }
 
 /** See `QueueOutput['settings']` */
@@ -758,11 +760,9 @@ export async function saveQueueOutput(
     settings.preserveFolderStructure ?? settingsStore.preserveFolderStructure
   const replaceOriginalFiles =
     settings.replaceOriginalFiles ?? settingsStore.replaceOriginalFiles
-  const sizeReason = outputSizeReason(
-    output.originalSize,
-    outputSize,
-    saveLargerOutputs,
-  )
+  const sizeReason = output.isSavedAtAnySize
+    ? null
+    : outputSizeReason(output.originalSize, outputSize, saveLargerOutputs)
   if (sizeReason) {
     return { reason: sizeReason }
   }

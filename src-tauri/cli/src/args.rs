@@ -687,7 +687,8 @@ mod tests {
                 let home =
                     std::env::var(if cfg!(windows) { "USERPROFILE" } else { "HOME" }).unwrap();
                 let expected = std::path::Path::new(&home)
-                    .join("Downloads/photos")
+                    .join("Downloads")
+                    .join("photos")
                     .to_string_lossy()
                     .to_string();
                 assert_eq!(path.unwrap(), expected);
@@ -718,7 +719,11 @@ mod tests {
         match parsed(&[
             "watch",
             "update",
-            "/this/folder/does/not/exist",
+            if cfg!(windows) {
+                r"C:\this\folder\does\not\exist"
+            } else {
+                "/this/folder/does/not/exist"
+            },
             "--video-preset=default",
         ]) {
             Command::Watch(WatchCommand::Update(change)) => {
@@ -1243,7 +1248,7 @@ pub fn parse(args: Vec<String>) -> Result<Command, CliError> {
 }
 
 #[cfg(test)]
-mod tests {
+mod menu_tests {
     use super::*;
 
     fn args(list: &[&str]) -> Vec<String> {
@@ -1261,7 +1266,10 @@ mod tests {
     fn a_menu_action_and_its_files() {
         let (action, inputs) = menu(&["--compress-by=30", "/a.mp4", "/b.jpg"]);
         assert_eq!(action, "--compress-by=30");
-        assert_eq!(inputs, [PathBuf::from("/a.mp4"), PathBuf::from("/b.jpg")]);
+        // On Windows such a path is on the current drive
+        let on_drive = |path: &str| absolute_path(&PathBuf::from(path));
+        assert_eq!(inputs, [on_drive("/a.mp4"), on_drive("/b.jpg")]);
+        assert!(inputs.iter().all(|input| input.is_absolute()));
         assert_eq!(menu(&["/a.mp4", "--quick-compress"]).0, "--quick-compress");
         assert_eq!(menu(&["--fit-to=custom", "/a.mp4"]).0, "--fit-to=custom");
         assert_eq!(

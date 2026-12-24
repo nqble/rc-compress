@@ -133,6 +133,14 @@ fn is_mpeg_ts(buf: &[u8]) -> bool {
     has_sync_bytes(0, 188) || has_sync_bytes(4, 192)
 }
 
+/// Whether a file's content is MPEG-TS (see `is_mpeg_ts`), from its first packets
+pub fn is_mpeg_ts_file(path: &str) -> std::io::Result<bool> {
+    use std::io::Read;
+    let mut start = Vec::new();
+    fs::File::open(path)?.take(1024).read_to_end(&mut start)?;
+    Ok(is_mpeg_ts(&start))
+}
+
 /// Get [width, height] of an image (only raster images PNG, JPEG, GIF, BMP, WebP, TIFF, etc.), as it
 /// is displayed: photos stored sideways with an EXIF orientation are reported upright
 pub fn get_image_dimension(image_path: &str) -> Result<(u32, u32), String> {

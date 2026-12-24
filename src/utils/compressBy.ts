@@ -1,12 +1,15 @@
 // "Compress by N%" in the right-click menu (see `explorer_menu.rs`): the target size that makes a file N% smaller, in
 // the units compressO's target-size compression takes (MB for videos and audio, see `targetSize.ts`; KB for images,
 // see `imageTargetSize.ts`; both counted in thousands). Kept free of imports so `scripts/test-compress-by.mjs` can run
-// it; the smallest sizes must match MIN_TARGET_SIZE_IN_MB and MIN_IMAGE_TARGET_SIZE_IN_KB there.
+// it; the smallest image size must match MIN_IMAGE_TARGET_SIZE_IN_KB there.
 
 const BYTES_PER_KB = 1000
 const BYTES_PER_MB = 1000 * 1000
-/** Must match MIN_TARGET_SIZE_IN_MB (targetSize.ts) */
-const MIN_TARGET_SIZE_IN_MB = 1
+/**
+ * The smallest target of a video or audio file. Not the 1 MB the app's target size field starts at
+ * (MIN_TARGET_SIZE_IN_MB in targetSize.ts): that made files under 1 MB larger instead of smaller.
+ */
+const MIN_COMPRESS_BY_SIZE_IN_MB = 0.001
 /** Must match MIN_IMAGE_TARGET_SIZE_IN_KB (imageTargetSize.ts) */
 const MIN_IMAGE_TARGET_SIZE_IN_KB = 10
 
@@ -21,7 +24,17 @@ function bytesLeft(sizeInBytes: number, percent: number) {
 /** The target size of a video or audio file `percent` smaller, in MB (never below the smallest target) */
 export function videoTargetSizeInMB(sizeInBytes: number, percent: number) {
   const megabytes = bytesLeft(sizeInBytes, percent) / BYTES_PER_MB
-  return Math.max(MIN_TARGET_SIZE_IN_MB, Math.floor(megabytes * 100) / 100)
+  // To 10 KB, or to 1 KB for a small file, where 10 KB would matter
+  const steps = megabytes < 1 ? 1000 : 100
+  return Math.max(
+    MIN_COMPRESS_BY_SIZE_IN_MB,
+    Math.floor(megabytes * steps) / steps,
+  )
+}
+
+/** A smallest size (in MB, as planned) as a target: rounded up, so it is not below it again */
+export function smallestTarget(minimumSizeInMB: number) {
+  return Math.ceil(minimumSizeInMB * 1000 + 1) / 1000
 }
 
 /** The target size of an image `percent` smaller, in KB (never below the smallest target) */
