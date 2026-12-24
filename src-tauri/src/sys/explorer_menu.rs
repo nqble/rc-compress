@@ -15,7 +15,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
-use super::compressible::is_compressible;
+use super::compressible::{is_compressible, is_source_code};
 use crate::core::domain::CollectedFile;
 
 /// Compress the files with the Quick Compress presets (Settings -> Right-click menu), in the
@@ -111,7 +111,9 @@ const NOTE_GRACE: Duration = Duration::from_millis(1500);
 /// The files a launch chose (folders already opened into their files) that can be compressed, and how many can't
 fn split_compressible(files: Vec<CollectedFile>) -> (Vec<CollectedFile>, usize) {
     let (compressible, skipped): (Vec<_>, Vec<_>) =
-        files.into_iter().partition(|file| is_compressible(&file.path));
+        files
+        .into_iter()
+        .partition(|file| is_compressible(&file.path) && !is_source_code(&file.path));
     (compressible, skipped.len())
 }
 
@@ -177,14 +179,10 @@ pub fn quick_compress(
     #[cfg(target_os = "linux")]
     crate::sys::menu_notice::show(app_handle);
     // Also allows the app to read them (asset scopes), as for dropped files & folders
-    let files = match crate::tauri_commands::fs::allow_asset_scopes(app_handle, paths) {
-        Ok(files) => files,
-        Err(err) => {
-            log::error!("[explorer-menu] Could not read the chosen files: {}", err);
-            return;
-        }
-    };
+    let (files, unreadable) =
+        crate::tauri_commands::fs::allow_readable_asset_scopes(app_handle, paths);
     let (compressible, skipped) = split_compressible(files);
+    let skipped = skipped + unreadable;
     if compressible.is_empty() {
         // An empty folder has nothing to say a note about
         if skipped > 0 {
