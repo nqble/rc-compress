@@ -51,3 +51,21 @@ test('the levels match the Rust side', () => {
   assert.equal(levels.isPdfLevel('medium'), true)
   assert.equal(levels.isPdfLevel('tiny'), false)
 })
+
+const pdfQueue = readFileSync(
+  new URL('../src/routes/webviews/tray/-pdfQueue.ts', import.meta.url),
+  'utf8',
+)
+
+test('a cancelled PDF is checked for before its copy is saved', () => {
+  const [beforeSaving] = pdfQueue.split('await saveQueueOutput(')
+  assert.match(
+    beforeSaving,
+    /compressForMenu\(item, metadata\.size\)[\s\S]*isStillCompressing\(item\.id\)/,
+  )
+})
+
+test('the PDFs of a dropped folder share the folder they are saved in', () => {
+  assert.match(pdfQueue, /groupKey: item\.groupId, topFolders \}/)
+  assert.doesNotMatch(pdfQueue, /topFolders: new Map/)
+})
