@@ -2,10 +2,19 @@
 
 ### 0.2.2
 
+- **Fixed: Remove metadata keeps videos and audio exactly as they are.** Before, it compressed them again, which lowered their quality.
+- **Fixed: Compress by makes small videos and audio files smaller.** Before, one under about 1 MB could come out larger.
+- **Fixed: cancelling a PDF stops it.** Before, its copy was still saved.
+- **Fixed: a missing file no longer stops the others** you selected with it.
 - **Fixed on Linux: long compressions from the right-click menu are finished.** Before, with rc-compress closed, one that took more than about 15 seconds was stopped without a copy.
 - **Fixed on Windows: no small window flashes** when a right-click action starts rc-compress.
 - **The command line is also called `rc-compress`** (`rc-compress video.mp4`); `compresso` still works. On macOS, install it again in Settings to add the new name.
 - **Fixed: the AppImage's command line finds files by name** in the folder you run it from, not only by their full path.
+- **Fixed on Windows: `compresso` starts rc-compress when it is closed,** and a script or AI agent using it no longer waits until rc-compress quits.
+- **Fixed: TypeScript files (`.ts`, `.mts`) in a folder are skipped** instead of failing as videos.
+- **Fixed: PDFs from a dropped folder are saved together** when your copies go to one folder.
+- **Fixed: a second, different right-click action** on a file still being compressed is done too.
+- **Fixed on Linux: the notice says when files were not saved** because they got no smaller.
 
 ### 0.2.1
 
