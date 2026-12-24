@@ -16,6 +16,7 @@ const {
   FIT_SIZES_IN_MB,
   imageFitSizeInKB,
   imageTargetSizeInKB,
+  smallestTarget,
   videoTargetSizeInMB,
 } = await import(
   `data:text/javascript;base64,${Buffer.from(outputText).toString('base64')}`
@@ -31,12 +32,25 @@ test('an image 50% smaller targets half its size, in KB', () => {
 })
 
 test('tiny files never go below the smallest target size', () => {
-  assert.equal(videoTargetSizeInMB(500_000, 90), 1)
+  assert.equal(videoTargetSizeInMB(5_000, 90), 0.001)
   assert.equal(imageTargetSizeInKB(20_000, 90), 10)
-  const targetSize = read('src/utils/targetSize.ts')
   const imageTargetSize = read('src/utils/imageTargetSize.ts')
-  assert.match(targetSize, /MIN_TARGET_SIZE_IN_MB = 1\b/)
   assert.match(imageTargetSize, /MIN_IMAGE_TARGET_SIZE_IN_KB = 10\b/)
+})
+
+// Their target used to be 1 MB, larger than the file: "50% smaller" made a 601 KB MP3 938 KB
+test('a video or audio file under 1 MB gets smaller too', () => {
+  assert.equal(videoTargetSizeInMB(601_023, 50), 0.3)
+  assert.equal(videoTargetSizeInMB(758_727, 20), 0.606)
+  for (const percent of COMPRESS_BY_PERCENTS) {
+    const bytes = videoTargetSizeInMB(300_000, percent) * 1_000_000
+    assert.ok(bytes < 300_000, `${percent}% smaller targets ${bytes} bytes`)
+  }
+})
+
+test('the smallest size sound can have is a target it reaches', () => {
+  assert.ok(smallestTarget(0.0342) >= 0.0342)
+  assert.ok(smallestTarget(0.0342) < 0.0365)
 })
 
 test('the menu, the app and the sizes offer the same percentages', () => {
