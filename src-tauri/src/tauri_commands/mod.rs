@@ -9,6 +9,7 @@ pub mod hardware_encoder;
 pub mod image;
 pub mod media;
 pub mod pdf;
+pub mod remove_metadata;
 pub mod sound;
 pub mod updater;
 pub mod window;

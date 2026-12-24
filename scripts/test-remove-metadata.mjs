@@ -46,3 +46,23 @@ test('an image is saved losslessly, without its metadata', () => {
   assert.equal(config.shouldStripMetadata, true)
   assert.equal(config.convertToExtension, '-')
 })
+
+// "None" compression still encodes a video again and an MP3 at 128 kbit/s, so it can't be what copies them
+test('a video or audio file is copied by ffmpeg, compressing only when that fails', () => {
+  const queue = readFileSync(
+    new URL('../src/routes/webviews/tray/-queue.ts', import.meta.url),
+    'utf8',
+  )
+  assert.match(queue, /copyWithoutMetadata\(item\.id, item\.path\)/)
+  assert.match(queue, /const result = copy \?\? \(await compress\(\)\)/)
+})
+
+test('copies without metadata are saved whatever their size', () => {
+  for (const file of ['-queue.ts', '-pdfQueue.ts']) {
+    const source = readFileSync(
+      new URL(`../src/routes/webviews/tray/${file}`, import.meta.url),
+      'utf8',
+    )
+    assert.match(source, /isSavedAtAnySize: item\.removeMetadata/, file)
+  }
+})

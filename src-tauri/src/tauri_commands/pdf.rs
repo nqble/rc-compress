@@ -3,11 +3,13 @@
 //! window (see `src/routes/webviews/tray/-queue.ts`); the levels match `src/utils/pdfLevels.ts`.
 
 use std::path::{Path, PathBuf};
+use std::process::Stdio;
 
 use serde::Deserialize;
 use tauri::{AppHandle, Manager};
 
 use crate::core::domain::CollectedFile;
+use crate::core::media_process::MediaProcessExecutorBuilder;
 
 /// How small to make a PDF: the resolution of its pictures (Ghostscript's `-dPDFSETTINGS`)
 #[derive(Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
@@ -87,10 +89,13 @@ fn output_path(app: &AppHandle) -> Result<PathBuf, String> {
     Ok(cache.join(format!("{}.pdf", nanoid::nanoid!())))
 }
 
-/// Compresses the PDF at `path` and returns where the copy is (in the app's cache) and its size
+/// Compresses the PDF at `path` and returns where the copy is (in the app's cache) and its size. Cancelled
+/// like the queue's other compressions, by the queue item's `id`.
 #[tauri::command]
 pub async fn compress_pdf(
     app: AppHandle,
+    window: tauri::WebviewWindow,
+    id: String,
     path: String,
     level: PdfLevel,
     strip_metadata: bool,
@@ -99,14 +104,24 @@ pub async fn compress_pdf(
     let mut command = crate::core::tool_bundle::command(&app, "ghostscript")?;
     command.args(ghostscript_args(Path::new(&path), &output, level, strip_metadata));
     // Ghostscript reads only the files it is given, never what is typed
-    command.stdin(std::process::Stdio::null());
-    let result = tauri::async_runtime::spawn_blocking(move || command.output())
-        .await
-        .map_err(|e| e.to_string())?
-        .map_err(|e| e.to_string())?;
-    if !result.status.success() {
+    command.stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::piped());
+    let result = MediaProcessExecutorBuilder::new(app.clone())
+        // The window running the queue: the main window may be closed meanwhile
+        .owner_window(window.label())
+        .command(command)
+        .with_cancel_support(vec![id], None)
+        .build()?
+        .spawn_and_wait()
+        .await;
+    let error = match result {
+        Ok(status) if status.success() => None,
+        // Its own message is in the log (see `media_process`)
+        Ok(_) => Some("The PDF could not be compressed".to_string()),
+        Err(error) => Some(error),
+    };
+    if let Some(error) = error {
         let _ = std::fs::remove_file(&output);
-        return Err(String::from_utf8_lossy(&result.stderr).trim().to_string());
+        return Err(error);
     }
     let size = std::fs::metadata(&output).map_err(|e| e.to_string())?.len();
     Ok((output.to_string_lossy().to_string(), size))
