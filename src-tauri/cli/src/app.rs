@@ -115,8 +115,9 @@ fn find_app_executable() -> Option<PathBuf> {
     find_app_near(&current_exe()?)
 }
 
-/// The app next to `exe` (this program). Never `exe` itself: Windows ignores upper & lower case, so
-/// `CompressO.exe` also finds `bin\compresso.exe`, which would start itself instead of the app.
+/// The app next to `exe` (this program). Never this program or a copy of it: Windows ignores upper &
+/// lower case, so `CompressO.exe` also finds `compresso.exe`, which `bin` has next to
+/// `rc-compress.exe`, and a command would start a command instead of the app.
 fn find_app_near(exe: &Path) -> Option<PathBuf> {
     let directory = exe.parent()?;
     let names: &[&str] = if cfg!(windows) {
@@ -129,8 +130,20 @@ fn find_app_near(exe: &Path) -> Option<PathBuf> {
         .into_iter()
         .flatten()
         .flat_map(|folder| names.iter().map(move |name| folder.join(name)))
-        .find(|path| path.is_file() && !is_same_file(path, exe));
+        .find(|path| path.is_file() && !is_same_file(path, exe) && has_exact_name(path));
     found
+}
+
+/// Whether the file is named exactly so on the disk, upper & lower case included
+#[cfg(windows)]
+fn has_exact_name(path: &Path) -> bool {
+    std::fs::canonicalize(path).is_ok_and(|on_disk| on_disk.file_name() == path.file_name())
+}
+
+/// Elsewhere the command (`compresso-cli`) & the app differ by more than upper & lower case
+#[cfg(not(windows))]
+fn has_exact_name(_path: &Path) -> bool {
+    true
 }
 
 fn is_same_file(first: &Path, second: &Path) -> bool {
@@ -273,6 +286,20 @@ mod tests {
         let command = install.file(&format!("bin/compresso{suffix}"));
         let found = find_app_near(&command).expect("the app is found");
         assert!(is_same_file(&found, &app), "found {}", found.display());
+    }
+
+    /// The installer puts the command in `bin` under both its names
+    #[test]
+    fn each_of_the_two_commands_in_bin_finds_the_app() {
+        let install = TempDir::new("both");
+        let suffix = std::env::consts::EXE_SUFFIX;
+        let app = install.file(&format!("compressO{suffix}"));
+        let commands = ["compresso", "rc-compress"]
+            .map(|name| install.file(&format!("bin/{name}{suffix}")));
+        for command in commands {
+            let found = find_app_near(&command).expect("the app is found");
+            assert!(is_same_file(&found, &app), "{} found {}", command.display(), found.display());
+        }
     }
 
     #[test]
