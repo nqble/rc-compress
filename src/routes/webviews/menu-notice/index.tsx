@@ -80,6 +80,9 @@ function NoticeText({
         {summary.done > 0 && (
           <p>{t('menuNotice.done', { count: summary.done })}</p>
         )}
+        {!!summary.notSaved && (
+          <p>{t('queue.summary.notSaved', { count: summary.notSaved })}</p>
+        )}
         {summary.failed > 0 && (
           <p>{t('menuNotice.failed', { count: summary.failed })}</p>
         )}
