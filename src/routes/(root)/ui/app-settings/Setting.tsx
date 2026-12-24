@@ -90,7 +90,7 @@ const SETTINGS_GROUPS: {
       // on macOS and Dolphin's, Files' & Nemo's on Linux (added by the app; see `explorer_menu.rs`)
       {
         id: 'rightClickMenu',
-        icon: 'fileExplorer',
+        icon: 'contextMenu',
         Component: RightClickMenu,
       },
       // Compressed by the drop zone's queue (by the main window on Linux, while it is open)

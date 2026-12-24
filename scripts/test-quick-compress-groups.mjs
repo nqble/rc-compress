@@ -17,9 +17,9 @@ const groupsModule = await import(
   `data:text/javascript;base64,${Buffer.from(outputText).toString('base64')}`
 )
 const {
+  addFileTypes,
   extensionOf,
   findQuickCompressGroup,
-  parseExtensions,
   readQuickCompressGroups,
 } = groupsModule
 
@@ -81,17 +81,6 @@ test('a file type is read from the name, not the folders', () => {
   assert.equal(extensionOf('C:\\a.b.WebM'), 'webm')
 })
 
-test('typed extensions are cleaned, kept once, and limited to the group kind', () => {
-  const videoTypes = ['mov', 'mkv', 'mp4']
-  assert.deepEqual(parseExtensions('mov, .MKV  mp4;mov', videoTypes), [
-    'mov',
-    'mkv',
-    'mp4',
-  ])
-  assert.deepEqual(parseExtensions('png, mov', videoTypes), ['mov'])
-  assert.deepEqual(parseExtensions('', videoTypes), [])
-})
-
 test('stored groups that are not valid are dropped', () => {
   assert.deepEqual(readQuickCompressGroups('nope'), [])
   assert.deepEqual(
@@ -103,4 +92,73 @@ test('stored groups that are not valid are dropped', () => {
     ]),
     [screenRecordings],
   )
+})
+
+const typesByKind = {
+  video: ['mov', 'mkv', 'mp4', 'gif'],
+  image: ['png', 'gif'],
+  audio: ['mp3'],
+}
+let nextId = 0
+const newId = () => `new-${nextId++}`
+
+test('added file types need no kind: it is worked out from the types', () => {
+  const { groups, unknown } = addFileTypes(
+    [],
+    '.MOV, mkv;mov  *.mkv',
+    typesByKind,
+    newId,
+  )
+  assert.deepEqual(unknown, [])
+  assert.equal(groups.length, 1)
+  assert.equal(groups[0].mediaType, 'video')
+  assert.deepEqual(groups[0].extensions, ['mov', 'mkv'])
+})
+
+test('types of several kinds make one entry each, as a preset is for one kind', () => {
+  const { groups } = addFileTypes([], 'mov mp3', typesByKind, newId)
+  assert.deepEqual(
+    groups.map(({ mediaType, extensions }) => [mediaType, extensions]),
+    [
+      ['video', ['mov']],
+      ['audio', ['mp3']],
+    ],
+  )
+  assert.notEqual(groups[0].id, groups[1].id)
+})
+
+test('a type that is an image and a video (GIF) counts as an image', () => {
+  const { groups } = addFileTypes([], 'gif', typesByKind, newId)
+  assert.deepEqual(
+    groups.map(({ mediaType }) => mediaType),
+    ['image'],
+  )
+})
+
+test('a type added again moves to the new entry, and an entry left empty goes', () => {
+  const { groups } = addFileTypes(
+    [screenRecordings, podcasts],
+    'mkv mp3',
+    typesByKind,
+    newId,
+  )
+  assert.deepEqual(
+    groups.map(({ extensions }) => extensions),
+    [['mov'], ['mkv'], ['mp3']],
+  )
+  // The user's older group keeps its name and preset
+  assert.equal(groups[0].name, 'Screen recordings')
+  assert.equal(groups[0].presetId, 'small')
+})
+
+test('types that can not be compressed are named, and change nothing', () => {
+  const before = [podcasts]
+  const { groups, unknown } = addFileTypes(
+    before,
+    'txt, .zip',
+    typesByKind,
+    newId,
+  )
+  assert.deepEqual(unknown, ['txt', 'zip'])
+  assert.deepEqual(groups, before)
 })

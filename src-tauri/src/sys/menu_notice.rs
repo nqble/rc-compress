@@ -40,6 +40,9 @@ static EARLIER_IDS: Mutex<Vec<String>> = Mutex::new(Vec::new());
 /// Set while the window is being made, on another thread, so launches at once make one window
 static IS_OPENING: AtomicBool = AtomicBool::new(false);
 
+/// Set once the page has shown the window (see `fit_menu_notice`): shown before, it is an empty black box
+static IS_PAGE_READY: AtomicBool = AtomicBool::new(false);
+
 pub fn is_enabled() -> bool {
     cfg!(target_os = "linux") || IS_ENABLED.load(Ordering::SeqCst)
 }
@@ -50,12 +53,15 @@ pub fn show(app_handle: &AppHandle) {
         return;
     }
     if let Some(window) = app_handle.get_webview_window(MENU_NOTICE_WINDOW_LABEL) {
-        show_without_focus(&window);
+        if IS_PAGE_READY.load(Ordering::SeqCst) {
+            show_without_focus(&window);
+        }
         return;
     }
     if IS_OPENING.swap(true, Ordering::SeqCst) {
         return;
     }
+    IS_PAGE_READY.store(false, Ordering::SeqCst);
     if let Ok(mut earlier) = EARLIER_IDS.lock() {
         *earlier = crate::tauri_commands::drop_queue::finished_ids(app_handle);
     }
@@ -122,7 +128,15 @@ fn place(window: &WebviewWindow, size: (f64, f64)) {
     let origin = (area.position.x, area.position.y);
     let screen = (area.size.width, area.size.height);
     let (x, y) = corner_position(origin, screen, size, monitor.scale_factor());
-    let _ = window.set_position(PhysicalPosition::new(x, y));
+    let _ = window.set_position(PhysicalPosition::new(x - side_border(window), y));
+}
+
+/// The invisible border Windows adds at the left of a window with a shadow, in physical pixels (0 elsewhere)
+fn side_border(window: &WebviewWindow) -> i32 {
+    match (window.outer_size(), window.inner_size()) {
+        (Ok(outer), Ok(inner)) => (outer.width.saturating_sub(inner.width) / 2) as i32,
+        _ => 0,
+    }
 }
 
 /// Where the notice's top-left corner goes, in physical pixels, for the free part of the screen (its
@@ -157,6 +171,21 @@ fn show_without_focus(window: &WebviewWindow) {
     let _ = window.show();
 }
 
+/// Tauri still counts a window shown by `show_without_focus` as hidden, so its own `hide` does nothing
+#[cfg(windows)]
+fn hide(window: &WebviewWindow) {
+    use windows_sys::Win32::UI::WindowsAndMessaging::{ShowWindow, SW_HIDE};
+
+    if let Ok(handle) = window.hwnd() {
+        unsafe { ShowWindow(handle.0.cast(), SW_HIDE) };
+    }
+}
+
+#[cfg(not(windows))]
+fn hide(window: &WebviewWindow) {
+    let _ = window.hide();
+}
+
 /// The page's height, told each time it changes: the notice is made that tall, & shown the first time
 #[tauri::command]
 pub async fn fit_menu_notice(window: WebviewWindow, height: f64, show: bool) -> Result<(), String> {
@@ -167,6 +196,7 @@ pub async fn fit_menu_notice(window: WebviewWindow, height: f64, show: bool) -> 
     let scale_factor = window.scale_factor().unwrap_or(1.0);
     place(&window, (NOTICE_WIDTH * scale_factor, height * scale_factor));
     if show {
+        IS_PAGE_READY.store(true, Ordering::SeqCst);
         show_without_focus(&window);
     }
     Ok(())
@@ -196,7 +226,7 @@ pub fn set_menu_notice_enabled(app_handle: AppHandle, enabled: bool) {
 #[tauri::command]
 pub fn hide_menu_notice(app_handle: AppHandle) {
     if let Some(window) = app_handle.get_webview_window(MENU_NOTICE_WINDOW_LABEL) {
-        let _ = window.hide();
+        hide(&window);
     }
 }
 

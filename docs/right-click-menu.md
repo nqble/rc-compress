@@ -26,9 +26,9 @@ kind (its preset or PDF quality), and each copy is saved next to its original; t
 
 | Item | What it does | Settings |
 |---|---|---|
-| **Quick Compress** | Compresses with your Quick Compress preset for that kind of media, or your own group's preset if the file's type is in one | Settings → Right-click Menu: a preset per kind of media, and **Your groups** (file types with their own preset, checked top to bottom) |
+| **Quick Compress** | Compresses with your Quick Compress preset for that kind of media, or your own preset for that file type | Settings → Right-click Menu: a preset per kind of media, and **Add file types** for types with a preset of their own |
 | **Make smaller by ▸ 10% … 90%** | Makes the file that much smaller (a target size). Videos and audio hit it closely; images get as close as their quality steps allow | The Quick Compress presets' other settings |
-| **Fit to ▸ 20 MB · 25 MB · your size** | Makes the file fit within that size (20 MB for Discord, 25 MB for email, and your own, named as you set it, e.g. **50 MB**); a file already within it is compressed as Quick Compress does | **Other size…** in the same submenu opens it: Settings → Right-click Menu → Fit to |
+| **Fit to ▸ 20 MB · 25 MB · your size** | Makes the file fit within that size (20 MB for Discord, 25 MB for email, and your own, named as you set it, e.g. **50 MB**); a file already within it is compressed as Quick Compress does | **Other size…** in the same submenu opens it: Settings → Right-click Menu → Fit to → Other size |
 | **Remove metadata** | Copies the file without its location, camera and date details, without compressing it (videos and audio unchanged; images saved losslessly) | None |
 | **Open in app…** | Opens the file in the app window, to choose every setting by hand | None |
 
@@ -87,7 +87,7 @@ or tray icon to show, quits when its notice closes and its files are done.
 ## PDFs
 
 PDFs are compressed with the bundled Ghostscript (nothing to install); text stays sharp and selectable, and pictures
-inside get a lower resolution. **Quick Compress** uses your **PDF quality** (Settings → Right-click Menu: Small,
+inside get a lower resolution. **Quick Compress** uses your **PDFs** level (Settings → Right-click Menu: Small,
 Medium or High). **Make smaller by** and **Fit to** try High, then Medium, then Small, and keep the first that is
 small enough (or the smallest). **Remove metadata** compresses at High and empties the document's information (title, author and the
 like).

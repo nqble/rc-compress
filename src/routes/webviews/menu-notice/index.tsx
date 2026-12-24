@@ -162,7 +162,7 @@ function compressingContent(
   return {
     title:
       total === 1
-        ? t('menuNotice.compressing', { count: 1 })
+        ? t('menuNotice.compressing')
         : t('queue.summary.compressing', { position, total }),
     detail: `${name}, ${progress}%`,
     progress,
