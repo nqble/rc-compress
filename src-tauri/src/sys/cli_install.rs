@@ -41,6 +41,24 @@ pub fn bundled_cli() -> Option<PathBuf> {
     path.is_file().then_some(path)
 }
 
+/// The folder an AppImage was run from, for the file names given to its command line. The AppImage
+/// changes to its own folder before the app starts, and leaves the original one in `OWD`
+#[cfg(target_os = "linux")]
+pub fn appimage_launch_folder() -> Option<PathBuf> {
+    launch_folder(std::env::var_os("APPIMAGE"), std::env::var_os("OWD"))
+}
+
+/// `original` (`OWD`) counts only inside an AppImage: elsewhere it could be anyone's variable
+#[cfg(target_os = "linux")]
+fn launch_folder(
+    appimage: Option<std::ffi::OsString>,
+    original: Option<std::ffi::OsString>,
+) -> Option<PathBuf> {
+    appimage?;
+    let folder = PathBuf::from(original?);
+    folder.is_dir().then_some(folder)
+}
+
 fn install_status(state: &'static str, path: &Path, can_install: bool) -> CliInstallStatus {
     CliInstallStatus {
         state,
@@ -376,5 +394,27 @@ mod platform {
             }
         }
         Ok(())
+    }
+}
+
+#[cfg(all(test, target_os = "linux"))]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_appimage_command_line_runs_in_the_folder_it_was_called_from() {
+        let folder = std::env::temp_dir();
+        let appimage = Some("/home/me/rc-compress.AppImage".into());
+        assert_eq!(
+            launch_folder(appimage.clone(), Some(folder.clone().into())),
+            Some(folder.clone())
+        );
+        // Not an AppImage, or no such folder: the current folder stays
+        assert_eq!(launch_folder(None, Some(folder.into())), None);
+        assert_eq!(launch_folder(appimage.clone(), None), None);
+        assert_eq!(
+            launch_folder(appimage, Some("/no/such/folder".into())),
+            None
+        );
     }
 }
