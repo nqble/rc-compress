@@ -333,13 +333,7 @@ fn add_items(
     is_supported: impl Fn(&str) -> bool,
     source: Option<QueueSource>,
 ) {
-    let files = match crate::tauri_commands::fs::allow_asset_scopes(app_handle, paths) {
-        Ok(files) => files,
-        Err(err) => {
-            log::error!("[drop-queue] Could not read the added media: {}", err);
-            return;
-        }
-    };
+    let (files, _) = crate::tauri_commands::fs::allow_readable_asset_scopes(app_handle, paths);
     let files = files
         .into_iter()
         .filter(|file| {
@@ -370,12 +364,32 @@ pub fn add_files_to_queue(
 }
 
 /// What the right-click menu asked for, for media queued from it (see `sys::explorer_menu`)
-#[derive(Clone, Copy, Default)]
+#[derive(Clone, Copy, Default, PartialEq, Eq)]
 pub struct MenuChoice {
     pub target_percent: Option<u8>,
     pub fit_to_mb: Option<u16>,
     pub fit_to_custom: bool,
     pub remove_metadata: bool,
+}
+
+impl MenuChoice {
+    /// What the right-click menu asked for `item`; `None` for media that didn't come from the menu
+    fn of(item: &DropQueueItem) -> Option<Self> {
+        item.quick_compress.then_some(Self {
+            target_percent: item.target_percent,
+            fit_to_mb: item.fit_to_mb,
+            fit_to_custom: item.fit_to_custom,
+            remove_metadata: item.remove_metadata,
+        })
+    }
+}
+
+/// Whether the file is already waiting or being compressed the same way. Another choice in the
+/// right-click menu (e.g. "Remove metadata" while "Compress by 50%" runs) is another copy.
+fn is_already_queued(items: &[DropQueueItem], path: &str, menu: Option<MenuChoice>) -> bool {
+    items.iter().any(|item| {
+        item.path == path && is_active(item) && (menu.is_none() || MenuChoice::of(item) == menu)
+    })
 }
 
 /// `add_files_to_queue`, also marking media chosen in the right-click menu (`menu`)
@@ -395,15 +409,7 @@ fn queue_files(
     update_queue(app_handle, |items| {
         let batch_id = active_batch_id(items).unwrap_or_else(|| nanoid!());
         for file in files {
-            let is_queued = cli_job.is_none()
-                && items.iter().any(|item| {
-                    item.path == file.path
-                        && matches!(
-                            item.status,
-                            DropQueueItemStatus::Waiting | DropQueueItemStatus::Compressing
-                        )
-                });
-            if is_queued {
+            if cli_job.is_none() && is_already_queued(items, &file.path, menu) {
                 continue;
             }
             let item = DropQueueItem {
@@ -630,5 +636,56 @@ fn cancel_items(app_handle: &AppHandle, matches: impl Fn(&DropQueueItem) -> bool
             // See `CancelInProgressCompressionPayload`
             serde_json::json!({ "ids": compressing_ids }),
         );
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn queued(status: DropQueueItemStatus, menu: Option<MenuChoice>) -> DropQueueItem {
+        DropQueueItem {
+            id: "id".into(),
+            path: "clip.mp4".into(),
+            relative_dir: String::new(),
+            group_id: String::new(),
+            batch_id: String::new(),
+            status,
+            queue_order: 0,
+            progress: 0.0,
+            original_size: None,
+            output_size: None,
+            saved_path: None,
+            replaced_original: false,
+            output_paths: Vec::new(),
+            clip_count: 0,
+            message: None,
+            is_access_denied: false,
+            needs_save_location: false,
+            watch_folder_id: None,
+            watch_folder_name: None,
+            quick_compress: menu.is_some(),
+            target_percent: menu.and_then(|menu| menu.target_percent),
+            fit_to_mb: menu.and_then(|menu| menu.fit_to_mb),
+            fit_to_custom: menu.is_some_and(|menu| menu.fit_to_custom),
+            remove_metadata: menu.is_some_and(|menu| menu.remove_metadata),
+            cli_job: None,
+            reason: None,
+            error: None,
+        }
+    }
+
+    #[test]
+    fn only_the_same_menu_action_on_a_file_counts_as_queued_already() {
+        let half = Some(MenuChoice { target_percent: Some(50), ..Default::default() });
+        let no_metadata = Some(MenuChoice { remove_metadata: true, ..Default::default() });
+        let items = [queued(DropQueueItemStatus::Compressing, half)];
+        assert!(is_already_queued(&items, "clip.mp4", half));
+        assert!(!is_already_queued(&items, "clip.mp4", no_metadata));
+        assert!(!is_already_queued(&items, "other.mp4", half));
+        // Dropped on the app: whatever it is queued for
+        assert!(is_already_queued(&items, "clip.mp4", None));
+        let done = [queued(DropQueueItemStatus::Done, half)];
+        assert!(!is_already_queued(&done, "clip.mp4", half));
     }
 }
