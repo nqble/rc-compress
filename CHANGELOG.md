@@ -1,5 +1,12 @@
 # Changelog
 
+### 0.2.2
+
+- **Fixed on Linux: long compressions from the right-click menu are finished.** Before, with rc-compress closed, one that took more than about 15 seconds was stopped without a copy.
+- **Fixed on Windows: no small window flashes** when a right-click action starts rc-compress.
+- **The command line is also called `rc-compress`** (`rc-compress video.mp4`); `compresso` still works. On macOS, install it again in Settings to add the new name.
+- **Fixed: the AppImage's command line finds files by name** in the folder you run it from, not only by their full path.
+
 ### 0.2.1
 
 - **Drag a file onto the tray panel on Windows** without pinning it first: the panel now stays open while you drag from Explorer.
