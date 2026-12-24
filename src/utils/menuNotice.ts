@@ -35,3 +35,21 @@ export function summarize(items: NoticeItem[]): NoticeSummary {
   const failed = items.filter((item) => item.status === 'failed').length
   return { state: 'done', done, failed }
 }
+
+/** How long the last message stays before the notice closes itself */
+const CLOSE_AFTER_MS = 4000
+/** Closes even if no media ever arrives (e.g. a launch that failed to read its files) */
+const GIVE_UP_AFTER_MS = 15000
+
+/**
+ * How long until the notice closes itself, or `null` while something is compressing: closing it
+ * quits the app, which would stop the compression. `skipped`: the files that can't be compressed.
+ */
+export function closeDelay(
+  summary: NoticeSummary,
+  skipped: number,
+): number | null {
+  if (summary.state === 'compressing') return null
+  if (summary.state === 'done' || skipped > 0) return CLOSE_AFTER_MS
+  return GIVE_UP_AFTER_MS
+}
