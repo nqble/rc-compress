@@ -8,12 +8,14 @@ export type NoticeItem = {
   id: string
   status: 'waiting' | 'compressing' | 'done' | 'failed' | 'cancelled'
   progress: number
+  /** Why it was not saved, if so (see `countNotSavedBySize` in outputSize.ts) */
+  reason?: string | null
 }
 
 export type NoticeSummary =
   | { state: 'waiting' }
   | { state: 'compressing'; count: number; progress: number }
-  | { state: 'done'; done: number; failed: number }
+  | { state: 'done'; done: number; failed: number; notSaved?: number }
 
 const FINISHED = new Set(['done', 'failed', 'cancelled'])
 
@@ -31,9 +33,15 @@ export function summarize(items: NoticeItem[]): NoticeSummary {
     }
   }
   if (items.length === 0) return { state: 'waiting' }
-  const done = items.filter((item) => item.status === 'done').length
+  // Compressed, but the copy came out no smaller, so none was saved
+  const notSaved = items.filter(
+    (item) =>
+      item.status === 'done' &&
+      (item.reason === 'larger' || item.reason === 'notSmaller'),
+  ).length
+  const done = items.filter((item) => item.status === 'done').length - notSaved
   const failed = items.filter((item) => item.status === 'failed').length
-  return { state: 'done', done, failed }
+  return { state: 'done', done, failed, ...(notSaved > 0 && { notSaved }) }
 }
 
 /** How long the last message stays before the notice closes itself */

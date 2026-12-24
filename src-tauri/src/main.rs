@@ -613,6 +613,7 @@ async fn run() {
             compress_media_batch,
             tauri_commands::pdf::compress_pdf,
             tauri_commands::pdf::queue_pdfs,
+            tauri_commands::remove_metadata::copy_without_metadata,
             estimate_video_size,
             sys::watch_folders::set_watched_folders,
             sys::watch_folders::missing_watched_folders,

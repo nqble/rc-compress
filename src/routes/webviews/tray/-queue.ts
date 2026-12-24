@@ -18,6 +18,7 @@ import { useDropQueue, useDropQueuePaused } from '@/hooks/useDropQueue'
 import { t } from '@/i18n'
 import {
   type AccelerationSettings,
+  getAudioTargetSizePlan,
   getMediaItemConfig,
   getOutputDuration,
   getVideoClipOutputs,
@@ -60,6 +61,7 @@ import {
 } from '@/tauri/commands/fs'
 import { getImageDynamicRange } from '@/tauri/commands/image'
 import { compressMediaBatch } from '@/tauri/commands/media'
+import { copyWithoutMetadata } from '@/tauri/commands/removeMetadata'
 import { playCompletionSound } from '@/tauri/commands/sound'
 import {
   type BatchMediaCompressionProgress,
@@ -75,6 +77,7 @@ import {
   alreadyFits,
   imageFitSizeInKB,
   imageTargetSizeInKB,
+  smallestTarget,
   videoTargetSizeInMB,
 } from '@/utils/compressBy'
 import { getOutputFileName } from '@/utils/fs'
@@ -107,7 +110,7 @@ function notSavedMessage(reason: OutputSizeReason) {
 }
 
 /** Whether a media is still to be compressed (not cancelled or removed) */
-async function isStillCompressing(id: string) {
+export async function isStillCompressing(id: string) {
   return (await getDropQueue().catch(() => [])).some(
     (item) => item.id === id && item.status === 'compressing',
   )
@@ -247,7 +250,15 @@ function withMenuTarget(
         targetSizeInMB: videoTargetSizeInMB(sizeInBytes, item.targetPercent),
         shouldReachTargetSize: true,
       }
-  return { ...config, shouldUseTargetSize: true, ...target }
+  const targeted = { ...config, shouldUseTargetSize: true, ...target }
+  // Sound can't be made that small: as small as it goes, instead of failing
+  const audioPlan = getAudioTargetSizePlan({
+    ...media,
+    config: targeted,
+  } as MediaFile)
+  return audioPlan?.isTooSmall && media.type === 'video' && media.isAudioFile
+    ? { ...targeted, targetSizeInMB: smallestTarget(audioPlan.minimumSizeInMB) }
+    : targeted
 }
 
 async function readQueueMedia(item: DropQueueItem): Promise<MediaFile> {
@@ -369,7 +380,10 @@ async function readQueueMedia(item: DropQueueItem): Promise<MediaFile> {
     dimensions,
     config: applyImagePresetToConfig(
       baseConfig,
-      imagePreset,
+      // Only where to save is the preset's: "Remove metadata" changes nothing else in the image
+      item.removeMetadata
+        ? { ...getImagePreset(STANDARD_PRESET_ID), id: imagePreset.id }
+        : imagePreset,
       { sourceExtension: extension, dimensions },
       { isBatchConfig: false },
     ),
@@ -426,6 +440,31 @@ export async function reportSaved(
   }
 }
 
+/**
+ * "Remove metadata" of a video or audio file: its picture & sound copied as they are, not encoded
+ * again. `null` when it can't be copied (e.g. a format ffmpeg reads but doesn't write): it is then
+ * encoded at a high quality instead (see `metadataOnlyConfig`).
+ */
+async function copyMediaWithoutMetadata(item: DropQueueItem, media: MediaFile) {
+  if (!item.removeMetadata || media.type !== 'video') return null
+  try {
+    const fileMetadata = await copyWithoutMetadata(item.id, item.path)
+    return {
+      mediaType: 'video' as const,
+      videoId: item.id,
+      fileName: fileMetadata.fileName,
+      filePath: fileMetadata.path,
+      fileMetadata,
+    }
+  } catch (error) {
+    // Cancelled: `compressQueueItem` sees it and stops
+    if (await isStillCompressing(item.id)) {
+      logError(`[drop-queue] Could not copy ${item.path} as it is`, error)
+    }
+    return null
+  }
+}
+
 /** Compresses & saves a queued media, reporting its progress to the queue */
 async function compressQueueItem(item: DropQueueItem) {
   const update = (changes: DropQueueItemUpdate) =>
@@ -463,16 +502,21 @@ async function compressQueueItem(item: DropQueueItem) {
       },
     )
 
-    // Compressed at its quality settings when those fit its target size (see `-sizeEstimate.ts`)
-    await estimateTargetSizeVideos([media], null)
-    // The queue item's id is the batch's, so its progress & cancellation are its own
-    const { results } = await compressMediaBatch(item.id, [
-      getMediaItemConfig(media, {
-        batchVideoLongerSide: null,
-        batchImageLongerSide: null,
-      }),
-    ])
-    const result = results[media.id!]
+    const compress = async () => {
+      // Compressed at its quality settings when those fit its target size (see `-sizeEstimate.ts`)
+      await estimateTargetSizeVideos([media], null)
+      // The queue item's id is the batch's, so its progress & cancellation are its own
+      const { results } = await compressMediaBatch(item.id, [
+        getMediaItemConfig(media, {
+          batchVideoLongerSide: null,
+          batchImageLongerSide: null,
+        }),
+      ])
+      return results[media.id!]
+    }
+    const copy = await copyMediaWithoutMetadata(item, media)
+    if (!copy && !(await isStillCompressing(item.id))) return false
+    const result = copy ?? (await compress())
     const outputMetadata = result?.fileMetadata
     if (!outputMetadata?.path) throw new Error('No output')
     const clips =
@@ -527,6 +571,7 @@ async function compressQueueItem(item: DropQueueItem) {
         presetOutput: contractOutput,
         presetName: contractName,
         settings: item.cliJob,
+        isSavedAtAnySize: item.removeMetadata,
       },
       { groupKey: item.groupId, topFolders },
     )
@@ -703,7 +748,7 @@ export async function runDropQueue() {
           const compress =
             lane === 'pdf' ? compressPdfQueueItem : compressQueueItem
           try {
-            if (await compress(next)) hasCompressed = true
+            if (await compress(next, topFolders)) hasCompressed = true
           } finally {
             // It can be tried again in this run
             takenIds.delete(next.id)

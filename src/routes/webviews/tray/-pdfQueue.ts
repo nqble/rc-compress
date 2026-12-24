@@ -19,7 +19,7 @@ import {
   type PdfLevel,
   pdfTargetBytes,
 } from '@/utils/pdfLevels'
-import { reportSaved } from './-queue'
+import { isStillCompressing, reportSaved } from './-queue'
 
 type PdfOutput = { path: string; size: number }
 
@@ -29,27 +29,29 @@ export function isPdfItem(item: DropQueueItem) {
 }
 
 async function compressPdf(
-  path: string,
+  { id, path }: DropQueueItem,
   level: PdfLevel,
   stripMetadata: boolean,
 ): Promise<PdfOutput> {
   const [outputPath, size] = await core.invoke<[string, number]>(
     'compress_pdf',
-    { path, level, stripMetadata },
+    { id, path, level, stripMetadata },
   )
   return { path: outputPath, size }
 }
 
 /** Tries the levels from the largest output down and keeps the first that fits (or the smallest) */
 async function compressPdfToFit(
-  path: string,
+  item: DropQueueItem,
   targetBytes: number,
 ): Promise<PdfOutput> {
   let output: PdfOutput | null = null
   for (const level of PDF_LEVELS_LARGEST_FIRST) {
     if (output) deleteFile(output.path).catch(() => {})
-    output = await compressPdf(path, level, false)
+    output = await compressPdf(item, level, false)
     if (fitsTarget(output.size, targetBytes)) break
+    // Cancelled between two levels, when no process would see it
+    if (!(await isStillCompressing(item.id))) break
   }
   return output as PdfOutput
 }
@@ -57,7 +59,7 @@ async function compressPdfToFit(
 /** The PDF compressed as the right-click menu asked */
 function compressForMenu(item: DropQueueItem, originalSize: number) {
   if (item.removeMetadata) {
-    return compressPdf(item.path, 'high', true)
+    return compressPdf(item, 'high', true)
   }
   const targetBytes = pdfTargetBytes(
     item,
@@ -65,18 +67,29 @@ function compressForMenu(item: DropQueueItem, originalSize: number) {
     settingsStore.quickCompressFitSizeInMB,
   )
   if (targetBytes != null) {
-    return compressPdfToFit(item.path, targetBytes)
+    return compressPdfToFit(item, targetBytes)
   }
-  return compressPdf(item.path, settingsStore.quickCompressPdfLevel, false)
+  return compressPdf(item, settingsStore.quickCompressPdfLevel, false)
 }
 
-/** Compresses & saves a queued PDF, reporting to the queue; returns whether it was compressed */
-export async function compressPdfQueueItem(item: DropQueueItem) {
+/**
+ * Compresses & saves a queued PDF, reporting to the queue; returns whether it was compressed.
+ * `topFolders` is the queue's, so the PDFs of a dropped folder are saved in one folder together
+ */
+export async function compressPdfQueueItem(
+  item: DropQueueItem,
+  topFolders: Map<string, Promise<string>>,
+) {
   await updateDropQueueItem(item.id, { status: 'compressing', progress: 0 })
   try {
     const metadata = await getFileMetadata(item.path)
     await updateDropQueueItem(item.id, { originalSize: metadata.size })
     const output = await compressForMenu(item, metadata.size)
+    // Cancelled just as it finished: the copy is not kept
+    if (!(await isStillCompressing(item.id))) {
+      deleteFile(output.path).catch(() => {})
+      return false
+    }
     const saved = await saveQueueOutput(
       {
         sourcePath: item.path,
@@ -87,12 +100,14 @@ export async function compressPdfQueueItem(item: DropQueueItem) {
         ],
         presetId: undefined,
         settings: item.cliJob,
+        isSavedAtAnySize: item.removeMetadata,
       },
-      { groupKey: item.groupId, topFolders: new Map() },
+      { groupKey: item.groupId, topFolders },
     )
     await reportSaved(item, saved, output)
     return true
   } catch (error) {
+    if (!(await isStillCompressing(item.id))) return false
     logError(`[drop-queue] Could not compress the PDF ${item.path}`, error)
     await updateDropQueueItem(item.id, {
       status: 'failed',

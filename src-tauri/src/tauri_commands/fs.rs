@@ -548,6 +548,34 @@ pub async fn read_files_from_paths(
     Ok(allow_asset_scopes(&app_handle, paths)?)
 }
 
+/// `allow_asset_scopes`, leaving out the paths that cannot be read (e.g. deleted meanwhile, or a
+/// broken link among the chosen files) instead of giving up on all of them. Returns the files & how
+/// many paths were left out.
+pub fn allow_readable_asset_scopes(
+    app_handle: &AppHandle,
+    paths: Vec<String>,
+) -> (Vec<CollectedFile>, usize) {
+    collect_readable(paths, |path| allow_asset_scopes(app_handle, vec![path]))
+}
+
+fn collect_readable(
+    paths: Vec<String>,
+    collect: impl Fn(String) -> Result<Vec<CollectedFile>, String>,
+) -> (Vec<CollectedFile>, usize) {
+    let mut files = Vec::new();
+    let mut unreadable = 0;
+    for path in paths {
+        match collect(path.clone()) {
+            Ok(collected) => files.extend(collected),
+            Err(err) => {
+                log::error!("[fs] Could not read {}: {}", path, err);
+                unreadable += 1;
+            }
+        }
+    }
+    (files, unreadable)
+}
+
 /// Allow asset scopes to all the files within paths, recursing into folders
 ///
 /// # Arguments
@@ -615,6 +643,20 @@ mod tests {
             .build()
             .unwrap()
             .block_on(future)
+    }
+
+    #[test]
+    fn a_missing_file_does_not_stop_the_others() {
+        let root = TempDir::new("readable");
+        let photo = root.0.join("photo.jpg").to_string_lossy().to_string();
+        std::fs::write(&photo, b"x").unwrap();
+        let gone = root.0.join("gone.jpg").to_string_lossy().to_string();
+        let (files, unreadable) = collect_readable(vec![gone, photo.clone()], |path| {
+            collect_files(&path).map_err(|err| err.to_string())
+        });
+        let paths: Vec<_> = files.iter().map(|file| file.path.as_str()).collect();
+        assert_eq!(paths, [photo.as_str()]);
+        assert_eq!(unreadable, 1);
     }
 
     #[test]

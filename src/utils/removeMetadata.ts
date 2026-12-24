@@ -1,8 +1,8 @@
-// "Remove metadata" in the right-click menu (see `explorer_menu.rs`): the settings that copy a file without its
-// metadata (location, camera, dates) and without compressing it, using compressO's own switches: a video or audio
-// file is copied as is (`shouldDisableCompression`, its streams untouched), an image is saved losslessly. The preset's
-// other edits (size, frame rate, target size) are turned off. Kept free of imports so
-// `scripts/test-remove-metadata.mjs` can run it.
+// "Remove metadata" in the right-click menu (see `explorer_menu.rs`): the settings that copy an image without its
+// metadata (location, camera, dates), saved losslessly. A video or audio file is copied by ffmpeg instead (see
+// `remove_metadata.rs`); these settings are for one that can't be: encoded again at a high quality, as compressO's
+// `shouldDisableCompression` still does. The preset's other edits (size, frame rate, target size) are turned off. Kept
+// free of imports so `scripts/test-remove-metadata.mjs` can run it.
 
 type MetadataFields = {
   shouldStripMetadata?: boolean
