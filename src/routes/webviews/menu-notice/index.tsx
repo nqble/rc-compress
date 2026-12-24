@@ -14,16 +14,12 @@ import {
   openMainWindowFromNotice,
   takeSkippedNote,
 } from '@/tauri/commands/menuNotice'
-import { type NoticeSummary, summarize } from '@/utils/menuNotice'
+import { closeDelay, type NoticeSummary, summarize } from '@/utils/menuNotice'
 
 export const Route = createFileRoute('/webviews/menu-notice/')({
   component: MenuNotice,
 })
 
-/** How long the last message stays before the notice closes itself */
-const CLOSE_AFTER_MS = 4000
-/** Closes even if no media ever arrives (e.g. a launch that failed to read its files) */
-const GIVE_UP_AFTER_MS = 15000
 /** Must match `NOTHING_TO_COMPRESS_EVENT` in explorer_menu.rs */
 const NOTHING_TO_COMPRESS_EVENT = 'nothing-to-compress'
 
@@ -47,15 +43,15 @@ function useSkippedCount() {
   return skipped
 }
 
-/** Closes the notice a while after its last message, or when nothing ever arrives */
-function useCloseWhenDone(isFinished: boolean) {
+/** Closes the notice after `delay` milliseconds, or not yet when it is `null` (see `closeDelay`) */
+function useCloseAfter(delay: number | null) {
   useEffect(() => {
-    const delay = isFinished ? CLOSE_AFTER_MS : GIVE_UP_AFTER_MS
+    if (delay === null) return
     const timer = setTimeout(() => {
       closeMenuNotice().catch(() => {})
     }, delay)
     return () => clearTimeout(timer)
-  }, [isFinished])
+  }, [delay])
 }
 
 function NoticeText({
@@ -100,9 +96,7 @@ function MenuNotice() {
   const { t } = useTranslation()
   const summary = summarize(useDropQueue())
   const skipped = useSkippedCount()
-  const isFinished =
-    summary.state === 'done' || (summary.state === 'waiting' && skipped > 0)
-  useCloseWhenDone(isFinished)
+  useCloseAfter(closeDelay(summary, skipped))
 
   return (
     <main className="flex h-screen flex-col justify-between gap-2 p-3 text-sm">

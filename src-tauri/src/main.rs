@@ -379,7 +379,13 @@ fn run_cli_if_asked() {
         eprintln!("compresso: the command line tool is missing from this CompressO");
         std::process::exit(4);
     };
-    let error = std::process::Command::new(cli).args(cli_args).exec();
+    let mut command = std::process::Command::new(cli);
+    command.args(cli_args);
+    #[cfg(target_os = "linux")]
+    if let Some(folder) = sys::cli_install::appimage_launch_folder() {
+        command.current_dir(folder);
+    }
+    let error = command.exec();
     eprintln!("compresso: {error}");
     std::process::exit(4);
 }
