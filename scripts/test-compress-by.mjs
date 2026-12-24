@@ -72,7 +72,7 @@ test('fit to size offers the same sizes in the menu, the app and here', () => {
   assert.deepEqual(sizes, FIT_SIZES_IN_MB)
   assert.match(menu, /--fit-to=custom/)
   const rust = read('src-tauri/src/sys/explorer_menu.rs')
-  assert.match(rust, /FIT_SIZES_IN_MB: \[u16; 3\] = \[8, 10, 25\]/)
+  assert.match(rust, / FIT_SIZES_IN_MB: \[u16; 2\] = \[20, 25\]/)
 })
 
 test('an image fits within a size given in MB, counted in KB', () => {

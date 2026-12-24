@@ -11,6 +11,7 @@ pub mod early_launches;
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 pub mod finder_menu;
 pub mod file_manager_menu;
+pub mod fit_size_setting;
 pub mod fs;
 pub mod history;
 pub mod keep_awake;

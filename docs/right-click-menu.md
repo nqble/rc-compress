@@ -27,10 +27,10 @@ kind (its preset or PDF quality), and each copy is saved next to its original; t
 | Item | What it does | Settings |
 |---|---|---|
 | **Quick Compress** | Compresses with your Quick Compress preset for that kind of media, or your own group's preset if the file's type is in one | Settings → Right-click Menu: a preset per kind of media, and **Your groups** (file types with their own preset, checked top to bottom) |
-| **Compress by ▸ 10% … 90%** | Makes the file that much smaller (a target size). Videos and audio hit it closely; images get as close as their quality steps allow | The Quick Compress presets' other settings |
-| **Fit to size ▸ 8 MB · 10 MB · 25 MB · Your size** | Makes the file fit within that size (8 and 10 MB for Discord, 25 MB for email); a file already within it is compressed as Quick Compress does | **Your size**: Settings → Right-click Menu → Fit to size |
+| **Make smaller by ▸ 10% … 90%** | Makes the file that much smaller (a target size). Videos and audio hit it closely; images get as close as their quality steps allow | The Quick Compress presets' other settings |
+| **Fit to ▸ 20 MB · 25 MB · your size** | Makes the file fit within that size (20 MB for Discord, 25 MB for email, and your own, named as you set it, e.g. **50 MB**); a file already within it is compressed as Quick Compress does | **Other size…** in the same submenu opens it: Settings → Right-click Menu → Fit to |
 | **Remove metadata** | Copies the file without its location, camera and date details, without compressing it (videos and audio unchanged; images saved losslessly) | None |
-| **Open in rc-compress…** | Opens the file in the app window, to choose every setting by hand | None |
+| **Open in app…** | Opens the file in the app window, to choose every setting by hand | None |
 
 ## On macOS
 
@@ -39,11 +39,12 @@ Finder has no submenus for Quick Actions, so the menu has four items, and two of
 | Quick Action | Same as |
 |---|---|
 | **Compress with rc-compress** | Quick Compress |
-| **Compress by…** | Compress by: a list asks 10% … 90% |
-| **Fit to size…** | Fit to size: a list asks 8 MB, 10 MB, 25 MB or Your size |
+| **Compress by…** | Make smaller by: a list asks 10% … 90% |
+| **Fit to size…** | Fit to: a list asks 20 MB, 25 MB, your size or Other size… |
 | **Remove metadata** | Remove metadata |
 
-There is no **Open in rc-compress…** item: Finder's **Open With** does that. The switch **Show in Finder's menu**
+The four keep these names, though Windows' items were renamed after 0.2.2: macOS would treat a renamed one as new,
+and turn it off until ticked again. There is no **Open in app…** item: Finder's **Open With** does that. The switch **Show in Finder's menu**
 (Settings → Right-click Menu, on by default) adds the Quick Actions to `~/Library/Services` and removes them when
 turned off; the app rewrites them at each start when they changed, so they follow it when it is moved. macOS lists
 them unticked: turn each one on once, in Finder → right-click a file → **Quick Actions** → **Customize…**, and again
@@ -60,12 +61,12 @@ each start when they changed, so an AppImage that is moved keeps working. Turn t
 
 | File manager | Where the entries are | What it shows |
 |---|---|---|
-| Dolphin (KDE) | `kio/servicemenus/rc-compress.desktop` | An **rc-compress** submenu with every item (Compress by and Fit to size as one item per choice: a service menu has one level of submenu only) |
+| Dolphin (KDE) | `kio/servicemenus/rc-compress.desktop` | An **rc-compress** submenu with every item (Make smaller by and Fit to as one item per choice: a service menu has one level of submenu only) |
 | Files (GNOME, Nautilus) | `nautilus/scripts/rc-compress/` | **Scripts → rc-compress**, with the same submenus as on Windows, in alphabetical order (Files sorts scripts by name), and "10 percent" for 10% (Files leaves out a script with `%` in its name) |
-| Nemo (Cinnamon) | `nemo/actions/rc-compress-*.nemo_action` | Four items, as Nemo has no submenus: Compress with rc-compress, Compress by 50%, Fit to 10 MB, Remove metadata |
+| Nemo (Cinnamon) | `nemo/actions/rc-compress-*.nemo_action` | Four items, as Nemo has no submenus: Quick Compress, Make 50% smaller, Fit to 20 MB, Remove metadata |
 
 Thunar (Xfce) keeps its custom actions in one file it shares with the ones you made yourself, so rc-compress doesn't
-write to it. There is no **Open in rc-compress…** item: the file manager's **Open With** does that.
+write to it. There is no **Open in app…** item: the file manager's **Open With** does that.
 
 Linux has no tray icon, so a right-click item shows a small notice in the bottom-right corner of the screen: how many
 files are being compressed and how far it is, then how many were compressed (or that none of them can be), and it
@@ -77,7 +78,7 @@ is already open, it shows the queue itself and no notice appears.
 
 PDFs are compressed with the bundled Ghostscript (nothing to install); text stays sharp and selectable, and pictures
 inside get a lower resolution. **Quick Compress** uses your **PDF quality** (Settings → Right-click Menu: Small,
-Medium or High). **Compress by** and **Fit to size** try High, then Medium, then Small, and keep the first that is
+Medium or High). **Make smaller by** and **Fit to** try High, then Medium, then Small, and keep the first that is
 small enough (or the smallest). **Remove metadata** compresses at High and empties the document's information (title, author and the
 like).
 

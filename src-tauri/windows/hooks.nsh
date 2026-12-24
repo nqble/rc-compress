@@ -9,10 +9,10 @@
 ; by the uninstaller (inserted into the two hooks below). It is a submenu of the classic menu (on Windows 11: Show more options):
 ;
 ;   rc-compress > Quick Compress
-;                 Compress by > 10% ... 90%
-;                 Fit to size > 8 MB, 10 MB, 25 MB, your size
+;                 Make smaller by > 10% ... 90%
+;                 Fit to > 20 MB, 25 MB, the user's size, Other size...
 ;                 Remove metadata
-;                 Open in rc-compress...
+;                 Open in app...
 ;
 ; Each entry starts the app with the file or folder; `--quick-compress` must match QUICK_COMPRESS_ARG in
 ; src-tauri/src/sys/explorer_menu.rs. It is offered for every file and folder: the app skips what it
@@ -34,9 +34,10 @@
   WriteRegStr HKCU "${KEY}\shell\10quick" "MultiSelectModel" "Player"
   WriteRegStr HKCU "${KEY}\shell\10quick\command" "" '"$INSTDIR\${MAINBINARYNAME}.exe" --quick-compress "%1"'
 
-  ; Compress by > 10% ... 90%: a submenu of its own; --compress-by must match COMPRESS_BY_PERCENTS
+  ; Make smaller by > 10% ... 90%: a submenu of its own; --compress-by must match COMPRESS_BY_PERCENTS
   ; (explorer_menu.rs), checked by scripts/test-compress-by.mjs
-  WriteRegStr HKCU "${KEY}\shell\20compressby" "MUIVerb" "Compress by"
+  WriteRegStr HKCU "${KEY}\shell\20compressby" "MUIVerb" "Make smaller by"
+  ; 0x20: a separator above it
   WriteRegDWORD HKCU "${KEY}\shell\20compressby" "CommandFlags" 0x20
   WriteRegStr HKCU "${KEY}\shell\20compressby" "SubCommands" ""
   WriteRegStr HKCU "${KEY}\shell\20compressby\shell\10" "MUIVerb" "10%"
@@ -67,30 +68,30 @@
   WriteRegStr HKCU "${KEY}\shell\20compressby\shell\90" "MultiSelectModel" "Player"
   WriteRegStr HKCU "${KEY}\shell\20compressby\shell\90\command" "" '"$INSTDIR\${MAINBINARYNAME}.exe" --compress-by=90 "%1"'
 
-  ; Fit to size > 8 MB, 10 MB, 25 MB, your size: --fit-to must match FIT_SIZES_IN_MB (explorer_menu.rs)
-  WriteRegStr HKCU "${KEY}\shell\30fit" "MUIVerb" "Fit to size"
-  WriteRegDWORD HKCU "${KEY}\shell\30fit" "CommandFlags" 0x20
+  ; Fit to > 20 MB, 25 MB, the user's size: --fit-to must match FIT_SIZES_IN_MB (explorer_menu.rs). $R0 is the
+  ; user's size, "50 MB" until changed in the app, which then renames the item (explorer_fit_size.rs)
+  WriteRegStr HKCU "${KEY}\shell\30fit" "MUIVerb" "Fit to"
   WriteRegStr HKCU "${KEY}\shell\30fit" "SubCommands" ""
-  WriteRegStr HKCU "${KEY}\shell\30fit\shell\08" "MUIVerb" "8 MB (Discord)"
-  WriteRegStr HKCU "${KEY}\shell\30fit\shell\08" "MultiSelectModel" "Player"
-  WriteRegStr HKCU "${KEY}\shell\30fit\shell\08\command" "" '"$INSTDIR\${MAINBINARYNAME}.exe" --fit-to=8 "%1"'
-  WriteRegStr HKCU "${KEY}\shell\30fit\shell\10" "MUIVerb" "10 MB (Discord)"
-  WriteRegStr HKCU "${KEY}\shell\30fit\shell\10" "MultiSelectModel" "Player"
-  WriteRegStr HKCU "${KEY}\shell\30fit\shell\10\command" "" '"$INSTDIR\${MAINBINARYNAME}.exe" --fit-to=10 "%1"'
-  WriteRegStr HKCU "${KEY}\shell\30fit\shell\25" "MUIVerb" "25 MB (Email)"
+  WriteRegStr HKCU "${KEY}\shell\30fit\shell\20" "MUIVerb" "20 MB (Discord)"
+  WriteRegStr HKCU "${KEY}\shell\30fit\shell\20" "MultiSelectModel" "Player"
+  WriteRegStr HKCU "${KEY}\shell\30fit\shell\20\command" "" '"$INSTDIR\${MAINBINARYNAME}.exe" --fit-to=20 "%1"'
+  WriteRegStr HKCU "${KEY}\shell\30fit\shell\25" "MUIVerb" "25 MB (email)"
   WriteRegStr HKCU "${KEY}\shell\30fit\shell\25" "MultiSelectModel" "Player"
   WriteRegStr HKCU "${KEY}\shell\30fit\shell\25\command" "" '"$INSTDIR\${MAINBINARYNAME}.exe" --fit-to=25 "%1"'
-  WriteRegStr HKCU "${KEY}\shell\30fit\shell\90custom" "MUIVerb" "Your size (set in the app)"
-  WriteRegDWORD HKCU "${KEY}\shell\30fit\shell\90custom" "CommandFlags" 0x20
-  WriteRegStr HKCU "${KEY}\shell\30fit\shell\90custom" "MultiSelectModel" "Player"
-  WriteRegStr HKCU "${KEY}\shell\30fit\shell\90custom\command" "" '"$INSTDIR\${MAINBINARYNAME}.exe" --fit-to=custom "%1"'
+  WriteRegStr HKCU "${KEY}\shell\30fit\shell\80yours" "MUIVerb" "$R0"
+  WriteRegStr HKCU "${KEY}\shell\30fit\shell\80yours" "MultiSelectModel" "Player"
+  WriteRegStr HKCU "${KEY}\shell\30fit\shell\80yours\command" "" '"$INSTDIR\${MAINBINARYNAME}.exe" --fit-to=custom "%1"'
+  ; Opens the setting that changes the size above; must match CHANGE_FIT_SIZE_ARG (fit_size_setting.rs)
+  WriteRegStr HKCU "${KEY}\shell\30fit\shell\90other" "MUIVerb" "Other size..."
+  WriteRegDWORD HKCU "${KEY}\shell\30fit\shell\90other" "CommandFlags" 0x20
+  WriteRegStr HKCU "${KEY}\shell\30fit\shell\90other" "MultiSelectModel" "Player"
+  WriteRegStr HKCU "${KEY}\shell\30fit\shell\90other\command" "" '"$INSTDIR\${MAINBINARYNAME}.exe" --change-fit-size "%1"'
 
   WriteRegStr HKCU "${KEY}\shell\40metadata" "MUIVerb" "Remove metadata"
   WriteRegStr HKCU "${KEY}\shell\40metadata" "MultiSelectModel" "Player"
   WriteRegStr HKCU "${KEY}\shell\40metadata\command" "" '"$INSTDIR\${MAINBINARYNAME}.exe" --remove-metadata "%1"'
 
-  WriteRegStr HKCU "${KEY}\shell\90open" "MUIVerb" "Open in rc-compress..."
-  ; 0x20: a separator above it
+  WriteRegStr HKCU "${KEY}\shell\90open" "MUIVerb" "Open in app..."
   WriteRegDWORD HKCU "${KEY}\shell\90open" "CommandFlags" 0x20
   WriteRegStr HKCU "${KEY}\shell\90open" "MultiSelectModel" "Player"
   WriteRegStr HKCU "${KEY}\shell\90open\command" "" '"$INSTDIR\${MAINBINARYNAME}.exe" "%1"'
@@ -99,6 +100,13 @@
 ; The same menu on files and on folders (a folder's media is compressed, subfolders included; see
 ; `quick_compress` in explorer_menu.rs)
 !macro RC_MENU_INSTALL
+  ; The name of the user's size, kept by an update
+  ReadRegStr $R0 HKCU "${RC_MENU_KEY}\shell\30fit\shell\80yours" "MUIVerb"
+  StrCmp $R0 "" 0 +2
+  StrCpy $R0 "50 MB"
+  ; Cleared first, so an item the earlier version had doesn't stay
+  DeleteRegKey HKCU "${RC_MENU_KEY}"
+  DeleteRegKey HKCU "${RC_FOLDER_MENU_KEY}"
   !insertmacro RC_MENU_ENTRIES "${RC_MENU_KEY}"
   !insertmacro RC_MENU_ENTRIES "${RC_FOLDER_MENU_KEY}"
 !macroend

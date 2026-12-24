@@ -276,6 +276,8 @@ fn on_second_instance(app_handle: &tauri::AppHandle, args: Vec<String>, cwd: Str
     }
 
     log::info!("Another launch of the app, bringing this one forward");
+    #[cfg(any(windows, target_os = "linux"))]
+    let urls = urls_to_open(app_handle, &args, Some(&cwd));
 
     if !core::tool_bundle::is_ready(app_handle) {
         if let Some(window) = app_handle.get_webview_window("preparation") {
@@ -283,7 +285,6 @@ fn on_second_instance(app_handle: &tauri::AppHandle, args: Vec<String>, cwd: Str
         }
         #[cfg(any(windows, target_os = "linux"))]
         {
-            let urls = urls_from_launch_args(&args, Some(&cwd));
             let _ = handle_open_with_app(app_handle, urls);
         }
         return;
@@ -303,7 +304,6 @@ fn on_second_instance(app_handle: &tauri::AppHandle, args: Vec<String>, cwd: Str
 
     #[cfg(any(windows, target_os = "linux"))]
     {
-        let urls = urls_from_launch_args(&args, Some(&cwd));
         if !urls.is_empty() {
             if let Err(e) = handle_open_with_app(app_handle, urls) {
                 log::error!("Failed to open the files of another launch: {:?}", e);
@@ -312,6 +312,17 @@ fn on_second_instance(app_handle: &tauri::AppHandle, args: Vec<String>, cwd: Str
     }
     #[cfg(target_os = "macos")]
     let _ = (args, cwd);
+}
+
+/// The files a launch opens in the main window ("Open with", "Open in app…"). None for "Fit to > Other size…",
+/// which opens its setting instead (see `sys::fit_size_setting`).
+#[cfg(any(windows, target_os = "linux"))]
+fn urls_to_open(app_handle: &tauri::AppHandle, args: &[String], cwd: Option<&str>) -> Vec<tauri::Url> {
+    if sys::fit_size_setting::is_asked(args) {
+        sys::fit_size_setting::request(app_handle);
+        return Vec::new();
+    }
+    urls_from_launch_args(args, cwd)
 }
 
 /// Runs the right-click menu action a launch asks for (see `sys::explorer_menu`) on its files.
@@ -574,7 +585,7 @@ async fn run() {
             #[cfg(any(windows, target_os = "linux"))]
             if !is_menu_action {
                 let args: Vec<String> = std::env::args().collect();
-                let urls = urls_from_launch_args(&args, None);
+                let urls = urls_to_open(app.handle(), &args, None);
                 if let Err(e) = handle_open_with_app(app.handle(), urls) {
                     log::error!("Failed to handle open with app (platform args): {:?}", e);
                 }
@@ -598,6 +609,7 @@ async fn run() {
             sys::cli_server::take_background_launch,
             sys::explorer_menu::take_skipped_note,
             sys::file_manager_menu::set_file_manager_menu_enabled,
+            sys::fit_size_setting::take_fit_size_request,
             sys::menu_notice::close_menu_notice,
             sys::menu_notice::open_main_window_from_notice,
             sys::watch_folders_bridge::complete_watched_folders_command,

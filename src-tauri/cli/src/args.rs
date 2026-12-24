@@ -163,11 +163,13 @@ pub enum Command {
 
 /// The right-click menu's options (`--quick-compress`, `--compress-by=30`, …), which the app checks.
 /// Must match `src-tauri/src/sys/explorer_menu.rs`.
-const MENU_ACTIONS: [&str; 4] = [
+const MENU_ACTIONS: [&str; 5] = [
     "--quick-compress",
     "--compress-by",
     "--fit-to",
     "--remove-metadata",
+    // "Other size…": opens the app at its setting (`fit_size_setting.rs`)
+    "--change-fit-size",
 ];
 
 fn is_menu_action(arg: &str) -> bool {
@@ -1272,6 +1274,7 @@ mod menu_tests {
         assert!(inputs.iter().all(|input| input.is_absolute()));
         assert_eq!(menu(&["/a.mp4", "--quick-compress"]).0, "--quick-compress");
         assert_eq!(menu(&["--fit-to=custom", "/a.mp4"]).0, "--fit-to=custom");
+        assert_eq!(menu(&["--change-fit-size", "/a.mp4"]).0, "--change-fit-size");
         assert_eq!(
             menu(&["--remove-metadata", "/a.mp4"]).0,
             "--remove-metadata"

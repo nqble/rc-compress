@@ -30,8 +30,8 @@ Right-click a file or a folder and choose **rc-compress** (here as on Windows):
 
 ```
 rc-compress ▸  Quick Compress
-               Compress by ▸  10% … 90%
-               Fit to size ▸  8 MB · 10 MB · 25 MB · Your size
+               Make smaller by ▸  10% … 90%
+               Fit to ▸  20 MB · 25 MB · your size
                Remove metadata
                Open in rc-compress…
 ```
