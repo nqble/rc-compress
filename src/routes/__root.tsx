@@ -17,6 +17,7 @@ import { useCpuThreadLimitSync } from '@/hooks/useCpuThreadLimit'
 import { useFileManagerMenuSync } from '@/hooks/useFileManagerMenuSync'
 import { useHardwareEncodingSync } from '@/hooks/useHardwareEncoding'
 import { useKeepAwakeSync } from '@/hooks/useKeepAwakeSync'
+import { useMenuNoticeSync } from '@/hooks/useMenuNoticeSync'
 import { usePresetsCommand } from '@/hooks/usePresetsCommand'
 import { watchPrimaryColor } from '@/hooks/usePrimaryColor'
 import { useThemeSync } from '@/hooks/useTheme'
@@ -53,7 +54,7 @@ const hasTrayMaterial = isMacOS || (isWindows && isWindowTintSupported())
 // The tray popover (macOS status bar) renders this frontend in its own webview window
 const isTrayWindow = getCurrentWindow().label === TRAY_WINDOW_LABEL
 
-// The brief notice of a right-click menu launch (Linux, see `menu_notice.rs`) has its own as well
+// The brief notice of a right-click menu launch (see `menu_notice.rs`) has its own as well
 const isMenuNoticeWindow = getCurrentWindow().label === MENU_NOTICE_WINDOW_LABEL
 
 function RootComponent() {
@@ -61,9 +62,10 @@ function RootComponent() {
   return isTrayWindow ? <TrayRoot /> : <MainRoot />
 }
 
-/** Only the notice: the main window, hidden, does the syncing & the compressing */
+/** Only the notice: the tray window, or the main one, hidden, does the syncing & the compressing */
 function MenuNoticeRoot() {
   useThemeSync()
+  useMenuNoticeSync()
   return (
     <UIProvider>
       <Outlet />
@@ -85,6 +87,7 @@ function MainRoot() {
   usePresetsCommand()
   useCliSettingsSync()
   useFileManagerMenuSync()
+  useMenuNoticeSync()
   const { showMenuBarIcon } = useSnapshot(settingsStore)
 
   useEffect(() => {
@@ -144,6 +147,7 @@ function DropQueueRunner() {
 }
 
 function TrayRoot() {
+  useMenuNoticeSync()
   useClipboardWatchSync({ applyOnMount: false })
   useAutoCompressSync()
   // Also from the menu bar's window, which stays open while the main one is closed

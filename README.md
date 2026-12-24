@@ -33,7 +33,7 @@ rc-compress ▸  Quick Compress
                Make smaller by ▸  10% … 90%
                Fit to ▸  20 MB · 25 MB · your size
                Remove metadata
-               Open in rc-compress…
+               Open in app…
 ```
 
 That's it: the file is compressed in the background and the copy is saved next to the original as

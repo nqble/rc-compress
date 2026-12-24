@@ -19,6 +19,7 @@ import { t } from '@/i18n'
 import {
   type AccelerationSettings,
   getAudioTargetSizePlan,
+  getAudioTargetSizeWarning,
   getMediaItemConfig,
   getOutputDuration,
   getVideoClipOutputs,
@@ -199,11 +200,16 @@ function getQueueAcceleration(
 async function loadQueueMedia(item: DropQueueItem): Promise<MediaFile> {
   const media = await readQueueMedia(item)
   const acceleration = getQueueAcceleration(item)
-  // A format chosen on the command line (by the output's file name) replaces the preset's; the
-  // command line only sends one the media type can be saved in
-  const extension = item.cliJob?.convertToExtension
+  // A format chosen on the command line (by the output's file name) or in the right-click menu's notice
+  // replaces the preset's; both only send one the media type can be saved in
+  const extension = item.cliJob?.convertToExtension ?? item.convertTo
   const converted = extension
-    ? { ...media.config, convertToExtension: extension }
+    ? {
+        ...media.config,
+        convertToExtension: extension,
+        // The preset's codec is for its own format
+        ...(item.convertTo ? { shouldEnableCustomAudioCodec: false } : {}),
+      }
     : media.config
   const targeted = withMenuTarget(media, converted as MediaFile['config'], item)
   // "Remove metadata" in the right-click menu: copied without it, not compressed
@@ -218,8 +224,8 @@ async function loadQueueMedia(item: DropQueueItem): Promise<MediaFile> {
 }
 
 /**
- * The right-click menu's sizes, as a target size on the preset's settings (see `utils/compressBy.ts`): "Compress by
- * N%" (`targetPercent`) makes the media N% smaller, "Fit to size" (`fitToMb`, or the size set in the app for
+ * The right-click menu's sizes, as a target size on the preset's settings (see `utils/compressBy.ts`): "Make smaller by
+ * N%" (`targetPercent`) makes the media N% smaller, "Fit to" (`fitToMb`, or the size set in the app for
  * `fitToCustom`) makes it fit within that many MB
  */
 function withMenuTarget(
@@ -477,6 +483,18 @@ async function compressQueueItem(item: DropQueueItem) {
     // Cancelled while it was being read
     if (!(await isStillCompressing(item.id))) return false
     await update({ originalSize: media.sizeInBytes ?? null })
+    // WAV & FLAC keep every detail, so no size can be chosen: the notice offers an MP3 (see `menuNotice.ts`)
+    if (
+      item.quickCompress &&
+      getAudioTargetSizeWarning(media) === 'targetSize.audioLossless'
+    ) {
+      await update({
+        status: 'failed',
+        message: t('targetSize.audioLossless'),
+        reason: 'lossless',
+      })
+      return false
+    }
 
     const outputDuration = getOutputDuration(media)
     let lastProgress = 0

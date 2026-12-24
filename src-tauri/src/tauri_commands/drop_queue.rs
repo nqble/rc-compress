@@ -109,11 +109,13 @@ pub struct DropQueueItem {
     pub fit_to_custom: bool,
     /// "Remove metadata" in the right-click menu: copied without its metadata, not compressed
     pub remove_metadata: bool,
+    /// Saved in this format instead of the preset's (e.g. `mp3`), chosen when trying again
+    pub convert_to: Option<String>,
     /// The command line job it belongs to (see `cli_server`), with that job's preset & output
     /// settings; `None` for media added in the app
     pub cli_job: Option<CliJob>,
-    /// Why it failed or was not saved, for the command line (`larger`, `notSmaller`, `noSaveLocation`,
-    /// `saveFailed`, `accessDenied`, `compressFailed`); `message` is the same, translated
+    /// Why it failed or was not saved, for the command line & the notice (`larger`, `notSmaller`,
+    /// `noSaveLocation`, `saveFailed`, `accessDenied`, `compressFailed`, `lossless`); `message` is the same, translated
     pub reason: Option<String>,
     /// The error it failed with, as the command line shows it
     pub error: Option<String>,
@@ -437,6 +439,7 @@ fn queue_files(
                 fit_to_mb: menu.and_then(|menu| menu.fit_to_mb),
                 fit_to_custom: menu.is_some_and(|menu| menu.fit_to_custom),
                 remove_metadata: menu.is_some_and(|menu| menu.remove_metadata),
+                convert_to: None,
                 cli_job: cli_job.clone(),
                 reason: None,
                 error: None,
@@ -515,9 +518,9 @@ pub fn update_drop_queue_item(app_handle: AppHandle, id: String, update: DropQue
 }
 
 /// Compresses an item again (e.g. one that failed or was cancelled), after the media already
-/// waiting; it stays in its place in the queue
+/// waiting; it stays in its place in the queue. `convert_to`: in this format instead of the preset's
 #[tauri::command]
-pub fn retry_drop_queue_item(app_handle: AppHandle, id: String) {
+pub fn retry_drop_queue_item(app_handle: AppHandle, id: String, convert_to: Option<String>) {
     update_queue(&app_handle, |items| {
         let batch_id = active_batch_id(items).unwrap_or_else(|| nanoid!());
         let Some(item) = items.iter_mut().find(|item| item.id == id) else {
@@ -536,6 +539,9 @@ pub fn retry_drop_queue_item(app_handle: AppHandle, id: String) {
         item.needs_save_location = false;
         item.reason = None;
         item.error = None;
+        if convert_to.is_some() {
+            item.convert_to = convert_to;
+        }
         delete_unsaved_output(item);
     });
 }
@@ -605,6 +611,19 @@ pub fn cancel_drop_queue(app_handle: AppHandle) {
     cancel_items(&app_handle, |_| true);
 }
 
+/// Cancels the media chosen in the right-click menu, from its notice (see `sys::menu_notice`)
+#[tauri::command]
+pub fn cancel_quick_compress(app_handle: AppHandle) {
+    cancel_items(&app_handle, |item| item.quick_compress);
+}
+
+/// The media that is done, failed or cancelled
+pub fn finished_ids(app_handle: &AppHandle) -> Vec<String> {
+    let items = get_drop_queue(app_handle.clone());
+    let finished = items.into_iter().filter(|item| !is_active(item));
+    finished.map(|item| item.id).collect()
+}
+
 /// Cancels the media of a command line job that is waiting or being compressed
 pub fn cancel_cli_job(app_handle: &AppHandle, job_id: &str) {
     cancel_items(app_handle, |item| {
@@ -669,6 +688,7 @@ mod tests {
             fit_to_mb: menu.and_then(|menu| menu.fit_to_mb),
             fit_to_custom: menu.is_some_and(|menu| menu.fit_to_custom),
             remove_metadata: menu.is_some_and(|menu| menu.remove_metadata),
+            convert_to: None,
             cli_job: None,
             reason: None,
             error: None,

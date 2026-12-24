@@ -607,12 +607,7 @@ fn run_menu_action(app_handle: &AppHandle, action: &str, inputs: Vec<String>) ->
     let launch_args = [String::new(), action.to_string()];
     if crate::sys::fit_size_setting::is_asked(&launch_args) {
         crate::sys::fit_size_setting::request(app_handle);
-        #[cfg(any(target_os = "macos", windows))]
-        if let Err(err) = crate::tauri_commands::tray::focus_or_create_main_window(app_handle) {
-            log::error!("Failed to open the main window: {err}");
-        }
-        #[cfg(target_os = "linux")]
-        crate::sys::menu_notice::open_main_window_from_notice(app_handle.clone());
+        crate::sys::menu_notice::open_main_window(app_handle);
         return json!({ "type": "menuQueued" });
     }
     let Some(menu_action) = action_from_launch_args(&launch_args) else {

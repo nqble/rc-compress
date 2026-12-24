@@ -5,8 +5,9 @@
 //!   each launch reaches it as a second instance (see `on_second_instance` in `main.rs`).
 //! - macOS: a launch with arguments runs the command line (see `run_cli_if_asked` in `main.rs`),
 //!   which hands the action to the app through its socket (the `menu` request in `cli_server.rs`).
-//! - Linux: the entries `linux_menu.rs` writes launch the app as on Windows. With no tray icon, a
-//!   brief notice shows the progress (`menu_notice.rs`) while the hidden main window compresses.
+//! - Linux: the entries `linux_menu.rs` writes launch the app as on Windows.
+//!
+//! On each, a brief notice shows the progress & the result (`menu_notice.rs`).
 //!
 //! "Open in app…" is a plain launch with the file ("Open with"), & "Other size…" opens a setting
 //! (`fit_size_setting.rs`), so only the other actions are handled here.
@@ -99,10 +100,10 @@ fn fit_size(arg: &str) -> Option<Option<u16>> {
     (is_offered || was_offered).then_some(Some(megabytes))
 }
 
-/// Sent to the tray window when none of the files a menu launch chose can be compressed (see `take_skipped_note`)
+/// Sent to the notice (or the tray window) when none of the files a menu launch chose can be compressed (see `take_skipped_note`)
 pub const NOTHING_TO_COMPRESS_EVENT: &str = "nothing-to-compress";
 
-/// How many files the last menu launches chose that could not be compressed, until the tray window shows its note
+/// How many files the last menu launches chose that could not be compressed, until the notice says so
 /// (it may load after the launch, so it asks with `take_skipped_note` as well as listening)
 static SKIPPED_FOR_NOTE: AtomicUsize = AtomicUsize::new(0);
 
@@ -173,15 +174,14 @@ fn action_label(menu: &crate::tauri_commands::drop_queue::MenuChoice) -> String 
 
 /// Queues the files of a "Quick Compress", "Make smaller by N%", "Fit to" or "Remove metadata" launch (`menu`).
 /// A chosen folder gives the media inside it, subfolders included (each copy is saved next to its original). Files
-/// rc-compress cannot compress (a `.txt`, a `.zip`) are skipped; when that is all of them, the tray shows a note.
+/// rc-compress cannot compress (a `.txt`, a `.zip`) are skipped; when that is all of them, the notice says so.
 pub fn quick_compress(
     app_handle: &tauri::AppHandle,
     paths: Vec<String>,
     menu: crate::tauri_commands::drop_queue::MenuChoice,
 ) {
     log::info!("[explorer-menu] {} of {} files or folders", action_label(&menu), paths.len());
-    // No tray icon to show the progress on: a brief notice does (the main window compresses, hidden)
-    #[cfg(target_os = "linux")]
+    // Before the files are queued, as the notice shows the media added from now on
     crate::sys::menu_notice::show(app_handle);
     // Also allows the app to read them (asset scopes), as for dropped files & folders
     let (files, unreadable) =
@@ -205,7 +205,7 @@ pub fn quick_compress(
     );
 }
 
-/// Counts the skipped files and, after `NOTE_GRACE`, has the tray show its note unless the selection queued a file
+/// Counts the skipped files and, after `NOTE_GRACE`, has the notice say so unless the selection queued a file
 fn note_skipped_files(app_handle: &tauri::AppHandle, count: usize) {
     log::info!("[explorer-menu] None of the {count} files can be compressed");
     SKIPPED_FOR_NOTE.fetch_add(count, Ordering::SeqCst);
@@ -222,8 +222,24 @@ fn note_skipped_files(app_handle: &tauri::AppHandle, count: usize) {
     });
 }
 
-#[cfg(any(target_os = "macos", windows))]
+/// Says so in the notice (see `menu_notice.rs`), or in the tray's panel when the notice is turned off
 fn show_skipped_note(app_handle: &tauri::AppHandle) {
+    use tauri::Emitter;
+
+    if crate::sys::menu_notice::is_enabled() {
+        crate::sys::menu_notice::show(app_handle);
+        let _ = app_handle.emit_to(
+            crate::sys::menu_notice::MENU_NOTICE_WINDOW_LABEL,
+            NOTHING_TO_COMPRESS_EVENT,
+            (),
+        );
+        return;
+    }
+    show_skipped_note_in_tray(app_handle);
+}
+
+#[cfg(any(target_os = "macos", windows))]
+pub fn show_skipped_note_in_tray(app_handle: &tauri::AppHandle) {
     use tauri::Emitter;
 
     crate::tray_popover::ensure_tray_window(app_handle);
@@ -234,21 +250,11 @@ fn show_skipped_note(app_handle: &tauri::AppHandle) {
     );
 }
 
-/// Linux has no tray: the brief notice says so instead (see `menu_notice.rs`), asking for the count
-/// when it loads (`take_skipped_note`)
+/// Linux has no tray, & its notice is always on
 #[cfg(target_os = "linux")]
-fn show_skipped_note(app_handle: &tauri::AppHandle) {
-    use tauri::Emitter;
+pub fn show_skipped_note_in_tray(_app_handle: &tauri::AppHandle) {}
 
-    crate::sys::menu_notice::show(app_handle);
-    let _ = app_handle.emit_to(
-        crate::sys::menu_notice::MENU_NOTICE_WINDOW_LABEL,
-        NOTHING_TO_COMPRESS_EVENT,
-        (),
-    );
-}
-
-/// The files the tray window has a note to show for (0 for none), cleared as it is taken
+/// The files the notice (or the tray window) has a note to show for (0 for none), cleared as it is taken
 #[tauri::command]
 pub fn take_skipped_note() -> usize {
     SKIPPED_FOR_NOTE.swap(0, Ordering::SeqCst)

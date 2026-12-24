@@ -16,8 +16,8 @@ the uninstaller removes it (`src-tauri/windows/hooks.nsh`); on macOS and Linux t
 | Linux | Dolphin (KDE): right-click → rc-compress. Files (GNOME): right-click → **Scripts** → rc-compress. Nemo (Cinnamon): four items in the right-click menu. Thunar (Xfce) and others: not yet (see "On Linux"). |
 
 The menu is offered on every file; rc-compress compresses videos, images, audio and PDFs, and quietly skips
-anything else (a `.txt`, a `.zip`). When none of the chosen files can be compressed, the tray panel opens with a note
-saying so. Several selected files are each compressed.
+anything else (a `.txt`, a `.zip`). When none of the chosen files can be compressed, the notice says so (the tray
+panel, when the notice is turned off). Several selected files are each compressed.
 
 **Folders:** the same menu is on folders. A folder's media is compressed, subfolders included, each file by its own
 kind (its preset or PDF quality), and each copy is saved next to its original; the folder's other files are skipped.
@@ -68,11 +68,21 @@ each start when they changed, so an AppImage that is moved keeps working. Turn t
 Thunar (Xfce) keeps its custom actions in one file it shares with the ones you made yourself, so rc-compress doesn't
 write to it. There is no **Open in app…** item: the file manager's **Open With** does that.
 
-Linux has no tray icon, so a right-click item shows a small notice in the bottom-right corner of the screen: how many
-files are being compressed and how far it is, then how many were compressed (or that none of them can be), and it
-closes itself a few seconds later. **Open rc-compress** on it shows the main window with the queue. The main window
-compresses meanwhile, hidden, and an app that a right-click started quits when the notice closes. When the main window
-is already open, it shows the queue itself and no notice appears.
+## The notice
+
+A right-click item shows a small notice in the bottom-right corner of the screen, which never takes the keyboard:
+
+- **While it works:** the file it is at and how far all of them are. **Stop** stops the right-click menu's files, and
+  nothing else in the queue. **Open App** shows the main window with the queue. **✕** only hides the notice.
+- **Then:** how many files, how much smaller, and **Show in folder**. It says which file couldn't get smaller, or
+  couldn't be compressed (**See why**, **Try again**). It closes itself after 8 seconds, or 30 when there is something
+  to decide, and stays while the mouse is on it.
+- **WAV and FLAC** keep every detail, so **Make smaller by** and **Fit to** can't choose their size. The notice offers
+  **Save as MP3** at that size instead.
+
+On Windows and macOS it can be turned off (Settings → Right-click Menu → **Show a notice**), as the tray icon shows the
+progress as well. Linux has no tray icon, so there it is always on. An app that a right-click started, with no window
+or tray icon to show, quits when its notice closes and its files are done.
 
 ## PDFs
 
@@ -96,6 +106,6 @@ icon) to be saved by hand, and Settings → Right-click Menu shows a warning nex
 
 ## In the background
 
-When rc-compress is closed, a right-click item starts it without opening its window; progress shows on the tray icon (the menu bar icon on macOS; on Linux, which has none, in a small notice)
-and in its queue. The first start after installing still shows the one-time "Preparing" window while the bundled
+When rc-compress is closed, a right-click item starts it without opening its window; progress shows in the notice, on
+the tray icon (the menu bar icon on macOS; Linux has none) and in its queue. The first start after installing still shows the one-time "Preparing" window while the bundled
 tools are unpacked.

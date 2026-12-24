@@ -443,7 +443,7 @@ async fn run() {
             // Don't restore visibility: the window starts hidden & is shown once the frontend is ready
             tauri_plugin_window_state::Builder::default()
                 // The tray popover window has a fixed size (set in code), so it must not be restored
-                .with_denylist(&["tray"])
+                .with_denylist(&["tray", sys::menu_notice::MENU_NOTICE_WINDOW_LABEL])
                 .with_state_flags(
                     tauri_plugin_window_state::StateFlags::all()
                         .difference(tauri_plugin_window_state::StateFlags::VISIBLE),
@@ -611,6 +611,11 @@ async fn run() {
             sys::file_manager_menu::set_file_manager_menu_enabled,
             sys::fit_size_setting::take_fit_size_request,
             sys::menu_notice::close_menu_notice,
+            sys::menu_notice::fit_menu_notice,
+            sys::menu_notice::hide_menu_notice,
+            sys::menu_notice::menu_notice_earlier_ids,
+            sys::menu_notice::set_menu_notice_enabled,
+            tauri_commands::drop_queue::cancel_quick_compress,
             sys::menu_notice::open_main_window_from_notice,
             sys::watch_folders_bridge::complete_watched_folders_command,
             sys::presets_bridge::complete_presets_command,
