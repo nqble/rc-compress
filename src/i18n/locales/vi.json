@@ -426,45 +426,32 @@
       }
     },
     "rightClickMenu": {
+      "where": "Nhấp chuột phải vào bất kỳ tệp hoặc thư mục nào, chọn <strong>Hiển thị thêm tùy chọn</strong>, sau đó chọn <strong>rc-compress</strong>.",
       "quickCompress": {
         "title": "Nén nhanh",
+        "description": "Cài đặt sẵn được sử dụng cho từng loại tệp.",
         "needsSaveLocation": "Chọn một vị trí lưu khác ngoài \"Hỏi mỗi lần\" trong <setting>Output</setting> hoặc trong các cài đặt sẵn này để Nén nhanh có thể lưu mà không cần hỏi."
       },
-      "preset": {
-        "title_video": "Cài đặt sẵn video",
-        "title_image": "Cài đặt sẵn hình ảnh",
-        "title_audio": "Thiết lập sẵn âm thanh",
-        "description_video": "Cài đặt được sử dụng cho video.",
-        "description_image": "Cài đặt được sử dụng cho hình ảnh.",
-        "description_audio": "Cài đặt được sử dụng cho các tệp âm thanh."
-      },
       "groups": {
-        "title": "Nhóm của bạn",
-        "description": "Gán các cài đặt sẵn riêng cho một số loại tệp. Nén nhanh sẽ kiểm tra các nhóm của bạn từ trên xuống và sử dụng nhóm đầu tiên có chứa loại tệp đó; các tệp khác sẽ sử dụng các cài đặt sẵn ở trên.",
-        "name": "Tên",
-        "newName": "Nhóm mới",
         "fileTypes": "Loại tệp",
-        "fileTypesPlaceholder_video": "ví dụ: mov, mkv",
-        "fileTypesPlaceholder_image": "ví dụ: png, heic",
-        "fileTypesPlaceholder_audio": "ví dụ: mp3, wav",
-        "kind": "Loại phương tiện",
         "kind_video": "Video",
         "kind_image": "Hình ảnh",
         "kind_audio": "Âm thanh",
         "preset": "Chế độ sẵn có cho {{name}}",
         "add": "Thêm",
-        "remove": "Xóa nhóm",
         "removeNamed": "Xóa {{name}}",
-        "addTitle": "Thêm nhóm"
+        "fileTypesPlaceholder": "Ví dụ: mov, mkv",
+        "addTypes": "Thêm các loại tệp",
+        "unknown": "Ứng dụng rc-compress không thể nén các tệp {{types}}."
       },
       "fitSize": {
-        "title": "Khớp với kích thước",
-        "yourSize": "Kích thước của bạn",
-        "description": "Kích thước “Vừa vặn với kích thước > Kích thước của bạn” trong menu chuột phải sẽ nén các tệp để vừa vặn trong giới hạn đó."
+        "title": "Điều chỉnh theo",
+        "yourSize": "Một kích thước khác",
+        "description": "Trong menu, kích thước này xuất hiện ngay sau 20 MB (Discord) và 25 MB (email)."
       },
       "pdf": {
-        "title": "Chất lượng PDF",
-        "description": "Mức độ nén nhanh của rc-compress đối với các tệp PDF. Văn bản vẫn sắc nét và có thể chọn được; hình ảnh bên trong sẽ có độ phân giải thấp hơn.",
+        "title": "Tệp PDF",
+        "description": "Chỉ các hình ảnh trong tệp PDF mới bị mất chi tiết.",
         "level_small": "Nhỏ",
         "levelHint_small": "màn hình, email",
         "level_medium": "Trung bình",
@@ -472,13 +459,27 @@
         "level_high": "Cao",
         "levelHint_high": "in ấn"
       },
+      "afterClick": {
+        "title": "Sau khi nhấp chuột",
+        "notice": "Hiển thị thông báo",
+        "noticeDescription": "Tiến trình và kết quả được hiển thị ở góc màn hình.",
+        "copies": "Vị trí lưu trữ các bản sao",
+        "copiesSameFolder": "Bên cạnh tệp gốc, với tên là “{{name}}”.",
+        "copiesFixedFolder": "Trong thư mục {{folder}}, với tên “{{name}}”.",
+        "sampleName": "tên"
+      },
       "fileManagerMenu": {
         "section_macos": "Finder",
         "section_linux": "Trình quản lý tệp",
         "title_macos": "Hiển thị trong menu Finder",
         "title_linux": "Hiển thị trong menu trình quản lý tệp",
-        "description_macos": "Thêm rc-compress vào menu chuột phải của Finder, trong mục Tác vụ nhanh: “Compress with rc-compress”, “Compress by…”, “Fit to size…”, “Remove metadata”. Hãy tắt mục này trước khi xóa ứng dụng. Sau đó bật chúng một lần: nhấp chuột phải vào tệp → Tác vụ nhanh → Tùy chỉnh… và đánh dấu từng mục (làm lại sau khi bật lại mục này).",
-        "description_linux": "Thêm rc-compress vào menu chuột phải của Dolphin (KDE), Tệp (GNOME) và Nemo (Cinnamon). Hãy tắt mục này trước khi gỡ cài đặt ứng dụng."
+        "description_macos": "Trong menu “Tác vụ nhanh”.",
+        "description_linux": "Thêm rc-compress vào menu chuột phải của Dolphin (KDE), Tệp (GNOME) và Nemo (Cinnamon). Hãy tắt mục này trước khi gỡ cài đặt ứng dụng.",
+        "stepsTitle": "Thiết lập một lần trong Finder",
+        "step1": "Nhấp chuột phải vào bất kỳ tệp nào.",
+        "step2": "Chọn <strong>Tác vụ nhanh</strong>, sau đó chọn <strong>Tùy chỉnh…</strong>",
+        "step3": "Vui lòng chọn các ô đánh dấu bên cạnh bốn mục rc-compress.",
+        "cleanUp": "Vui lòng tắt tùy chọn này trước khi gỡ cài đặt ứng dụng rc-compress, nếu không các mục menu của ứng dụng sẽ vẫn còn lại."
       }
     }
   },
@@ -1169,11 +1170,24 @@
   },
   "menuNotice": {
     "starting": "Đang khởi động…",
-    "compressing_other": "Đang nén {{count}} tệp…",
-    "done_other": "Đã nén {{count}} tệp.",
-    "failed_other": "Không thể nén {{count}} tệp.",
-    "open": "Mở rc-compress",
-    "close": "Đóng"
+    "compressing": "Đang nén 1 tệp",
+    "done_other": "Đã nén được {{count}} tệp",
+    "files_other": "{{count}} tệp",
+    "filesAndSize": "{{files}}, {{size}}",
+    "partly": "Số tệp đã nén: {{saved}}, số tệp chưa được lưu: {{notSaved}}",
+    "noSmaller": "Không thể nén tệp {{name}} nhỏ hơn nữa",
+    "failedNamed": "Không thể nén tệp {{name}}",
+    "failed_other": "Không thể nén được {{count}} tệp",
+    "unchanged": "Tệp gốc vẫn được giữ nguyên.",
+    "keepsMetadata": "Tệp gốc vẫn giữ nguyên siêu dữ liệu của mình.",
+    "nothing": "Không có gì cần nén cả",
+    "nothingHint": "Hãy chọn một video, một hình ảnh, một tệp âm thanh hoặc một tệp PDF.",
+    "tooSmallNamed": "Không thể nén tệp {{name}} xuống mức nhỏ như vậy",
+    "tooSmall_other": "Không thể nén {{count}} tệp này xuống mức nhỏ như vậy",
+    "mp3Hint": "Điều này có thể thực hiện được với bản sao MP3.",
+    "saveAsMp3": "Lưu dưới dạng MP3",
+    "showInFolder": "Hiển thị trong thư mục",
+    "seeWhy": "Hiển thị lý do"
   },
   "clips": {
     "title": "Clip",

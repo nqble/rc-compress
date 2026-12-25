@@ -235,7 +235,10 @@ function failedContent(
   const { count, name, message, error } = summary
   const why = [message, error].filter(Boolean).join(' ')
   return {
-    title: t('menuNotice.failed', { count, name }),
+    title:
+      count === 1
+        ? t('menuNotice.failedNamed', { name })
+        : t('menuNotice.failed', { count }),
     detail: isWhyShown ? why : t('menuNotice.unchanged'),
     isError: true,
     buttons: (
@@ -270,7 +273,7 @@ function useNoticeContent(
         }),
         detail: summary.isTooSmall
           ? t('menuNotice.noSmaller', { name: summary.name })
-          : t('menuNotice.failed', { count: 1, name: summary.name }),
+          : t('menuNotice.failedNamed', { name: summary.name }),
         buttons: <ShowInFolder path={summary.savedPath} />,
       }
     case 'notSmaller':
@@ -280,10 +283,10 @@ function useNoticeContent(
       }
     case 'lossless':
       return {
-        title: t('menuNotice.tooSmall', {
-          count: summary.count,
-          name: summary.name,
-        }),
+        title:
+          summary.count === 1
+            ? t('menuNotice.tooSmallNamed', { name: summary.name })
+            : t('menuNotice.tooSmall', { count: summary.count }),
         detail: t('menuNotice.mp3Hint'),
         buttons: (
           <RetryButton

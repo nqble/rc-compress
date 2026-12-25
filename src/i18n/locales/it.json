@@ -428,45 +428,32 @@
       }
     },
     "rightClickMenu": {
+      "where": "Fai clic con il tasto destro su qualsiasi file o cartella, scegli <strong>Mostra altre opzioni</strong>, poi <strong>rc-compress</strong>.",
       "quickCompress": {
         "title": "Compressione rapida",
+        "description": "L'impostazione predefinita utilizzata per ogni tipo di file.",
         "needsSaveLocation": "Scegli una posizione di salvataggio diversa da \"Chiedi ogni volta\", in <setting>Output</setting> o in questi preset, in modo che Compressione rapida possa salvare senza chiedere."
       },
-      "preset": {
-        "title_video": "Preset video",
-        "title_image": "Preset immagine",
-        "title_audio": "Preset audio",
-        "description_video": "Impostazioni utilizzate per i video.",
-        "description_image": "Impostazioni utilizzate per le immagini.",
-        "description_audio": "Impostazioni utilizzate per i file audio."
-      },
       "groups": {
-        "title": "I tuoi gruppi",
-        "description": "Assegna a determinati tipi di file le proprie impostazioni predefinite. Compressione rapida controlla i tuoi gruppi dall'alto e utilizza il primo che corrisponde al tipo di file; gli altri file utilizzano le impostazioni predefinite indicate sopra.",
-        "name": "Nome",
-        "newName": "Nuovo gruppo",
         "fileTypes": "Tipi di file",
-        "fileTypesPlaceholder_video": "ad es. mov, mkv",
-        "fileTypesPlaceholder_image": "ad es. png, heic",
-        "fileTypesPlaceholder_audio": "ad es. mp3, wav",
-        "kind": "Tipo di media",
         "kind_video": "Video",
         "kind_image": "Immagini",
         "kind_audio": "Audio",
         "preset": "Preset per {{name}}",
         "add": "Aggiungi",
-        "remove": "Rimuovi gruppo",
         "removeNamed": "Rimuovi {{name}}",
-        "addTitle": "Aggiungi un gruppo"
+        "fileTypesPlaceholder": "ad es. mov, mkv",
+        "addTypes": "Aggiungi tipi di file",
+        "unknown": "L'app rc-compress non riesce a comprimere i file {{types}}."
       },
       "fitSize": {
-        "title": "Adatta alle dimensioni",
-        "yourSize": "La tua dimensione",
-        "description": "L'opzione \"Adatta alle dimensioni > Le tue dimensioni\" nel menu contestuale comprime i file in modo che rientrino nelle dimensioni specificate."
+        "title": "Adatta a",
+        "yourSize": "Una dimensione diversa",
+        "description": "Nel menu, questa dimensione viene dopo 20 MB (Discord) e 25 MB (e-mail)."
       },
       "pdf": {
-        "title": "Qualità PDF",
-        "description": "Quanto riduce le dimensioni dei PDF la Compressione rapida. Il testo rimane nitido e selezionabile; le immagini al suo interno ottengono una risoluzione inferiore.",
+        "title": "PDF",
+        "description": "Solo le immagini contenute nel PDF perdono un po' di dettaglio.",
         "level_small": "Piccolo",
         "levelHint_small": "schermo, e-mail",
         "level_medium": "Medio",
@@ -474,13 +461,27 @@
         "level_high": "Alta",
         "levelHint_high": "stampa"
       },
+      "afterClick": {
+        "title": "Dopo aver cliccato",
+        "notice": "Mostra una notifica",
+        "noticeDescription": "Stato di avanzamento e risultato, nell'angolo dello schermo.",
+        "copies": "Dove vengono salvate le copie",
+        "copiesSameFolder": "Accanto all’originale, con il nome “{{name}}”.",
+        "copiesFixedFolder": "Nella cartella {{folder}}, con il nome “{{name}}”.",
+        "sampleName": "nome"
+      },
       "fileManagerMenu": {
         "section_macos": "Finder",
         "section_linux": "File manager",
         "title_macos": "Mostra nel menu del Finder",
         "title_linux": "Mostra nel menu del file manager",
-        "description_macos": "Aggiunge rc-compress al menu contestuale del Finder, in Azioni rapide: “Compress with rc-compress”, “Compress by…”, “Fit to size…”, “Remove metadata”. Disattivalo prima di eliminare l'app. Poi attivale una volta: clic destro su un file → Azioni rapide → Personalizza… e spunta ciascuna (di nuovo dopo aver riattivato questa opzione).",
-        "description_linux": "Aggiunge rc-compress al menu contestuale di Dolphin (KDE), File (GNOME) e Nemo (Cinnamon). Disattivalo prima di disinstallare l'app."
+        "description_macos": "Nel menu “Azioni rapide”.",
+        "description_linux": "Aggiunge rc-compress al menu contestuale di Dolphin (KDE), File (GNOME) e Nemo (Cinnamon). Disattivalo prima di disinstallare l'app.",
+        "stepsTitle": "Configurazione una tantum nel Finder",
+        "step1": "Fai clic con il tasto destro su un file qualsiasi.",
+        "step2": "Scegli <strong>Azioni rapide</strong>, poi <strong>Personalizza…</strong>",
+        "step3": "Seleziona le caselle di controllo delle quattro voci relative a rc-compress.",
+        "cleanUp": "Disattivalo prima di disinstallare l'app rc-compress, altrimenti le voci di menu rimarranno."
       }
     }
   },
@@ -1207,17 +1208,32 @@
   },
   "menuNotice": {
     "starting": "Avvio…",
-    "compressing_one": "Compressione di 1 file…",
-    "compressing_many": "Compressione di {{count}} file…",
-    "compressing_other": "Compressione di {{count}} file…",
-    "done_one": "1 file compresso.",
-    "done_many": "{{count}} file compressi.",
-    "done_other": "{{count}} file compressi.",
-    "failed_one": "Non è stato possibile comprimere 1 file.",
-    "failed_many": "Non è stato possibile comprimere {{count}} file.",
-    "failed_other": "Non è stato possibile comprimere {{count}} file.",
-    "open": "Apri rc-compress",
-    "close": "Chiudi"
+    "compressing": "1 file in fase di compressione",
+    "done_one": "È stato compresso 1 file",
+    "done_many": "Sono stati compressi {{count}} file",
+    "done_other": "Sono stati compressi {{count}} file",
+    "files_one": "1 file",
+    "files_many": "{{count}} file",
+    "files_other": "{{count}} file",
+    "filesAndSize": "{{files}}, {{size}}",
+    "partly": "File compressi: {{saved}}, non salvati: {{notSaved}}",
+    "noSmaller": "Il file {{name}} non può essere ridotto ulteriormente",
+    "failedNamed": "Impossibile comprimere il file {{name}}",
+    "failed_one": "{{count}} file non è stato compresso",
+    "failed_many": "Impossibile comprimere {{count}} file",
+    "failed_other": "Impossibile comprimere {{count}} file",
+    "unchanged": "Il file originale rimane invariato.",
+    "keepsMetadata": "Il file originale mantiene i propri metadati.",
+    "nothing": "Non c'è niente da comprimere",
+    "nothingHint": "Scegli un video, un'immagine, un file audio o un PDF.",
+    "tooSmallNamed": "Il file {{name}} non può essere ridotto a quelle dimensioni",
+    "tooSmall_one": "Non è possibile ridurre un file a una dimensione così piccola",
+    "tooSmall_many": "Non è possibile ridurre {{count}} file a quelle dimensioni",
+    "tooSmall_other": "Non è possibile ridurre {{count}} file a quelle dimensioni",
+    "mp3Hint": "È possibile con una copia in formato MP3.",
+    "saveAsMp3": "Salva come MP3",
+    "showInFolder": "Mostra nella cartella",
+    "seeWhy": "Mostra il motivo"
   },
   "clips": {
     "title": "Clip",

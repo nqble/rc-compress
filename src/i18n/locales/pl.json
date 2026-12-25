@@ -429,45 +429,32 @@
       }
     },
     "rightClickMenu": {
+      "where": "Kliknij prawym przyciskiem myszy dowolny plik lub folder, wybierz <strong>Pokaż więcej opcji</strong>, a potem <strong>rc-compress</strong>.",
       "quickCompress": {
         "title": "Szybka kompresja",
+        "description": "Ustawienia domyślne dla każdego typu pliku.",
         "needsSaveLocation": "Wybierz lokalizację zapisu inną niż „Zawsze pytaj” w <setting>Output</setting> lub w tych ustawieniach wstępnych, aby Szybka kompresja mogła zapisywać pliki bez pytania."
       },
-      "preset": {
-        "title_video": "Predefinicja wideo",
-        "title_image": "Predefiniacja obrazu",
-        "title_audio": "Predefinicja audio",
-        "description_video": "Ustawienia używane dla filmów.",
-        "description_image": "Ustawienia używane dla obrazów.",
-        "description_audio": "Ustawienia używane dla plików audio."
-      },
       "groups": {
-        "title": "Twoje grupy",
-        "description": "Przypisz niektórym typom plików własne ustawienia wstępne. Szybka kompresja sprawdza Twoje grupy od góry i używa pierwszej, która odpowiada typowi pliku; pozostałe pliki wykorzystują powyższe ustawienia wstępne.",
-        "name": "Nazwa",
-        "newName": "Nowa grupa",
         "fileTypes": "Typy plików",
-        "fileTypesPlaceholder_video": "np. mov, mkv",
-        "fileTypesPlaceholder_image": "np. png, heic",
-        "fileTypesPlaceholder_audio": "np. mp3, wav",
-        "kind": "Rodzaj multimediów",
         "kind_video": "Filmy",
         "kind_image": "Obrazy",
         "kind_audio": "Audio",
         "preset": "Predefinicja dla {{name}}",
         "add": "Dodaj",
-        "remove": "Usuń grupę",
         "removeNamed": "Usuń {{name}}",
-        "addTitle": "Dodaj grupę"
+        "fileTypesPlaceholder": "np. mov, mkv",
+        "addTypes": "Dodaj typy plików",
+        "unknown": "Aplikacja rc-compress nie może skompresować plików {{types}}."
       },
       "fitSize": {
-        "title": "Dopasuj do rozmiaru",
-        "yourSize": "Twój rozmiar",
-        "description": "Opcja „Dopasuj do rozmiaru > Twój rozmiar” w menu prawego przycisku myszy kompresuje pliki tak, aby zmieściły się w określonych granicach."
+        "title": "Dopasuj do",
+        "yourSize": "Inny rozmiar",
+        "description": "W menu ten rozmiar pojawia się po 20 MB (Discord) i 25 MB (e-mail)."
       },
       "pdf": {
-        "title": "Jakość PDF",
-        "description": "Jak bardzo Szybka kompresja zmniejsza pliki PDF. Tekst pozostaje ostry i zaznaczalny; obrazy wewnątrz mają niższą rozdzielczość.",
+        "title": "Pliki PDF",
+        "description": "Tylko zdjęcia w pliku PDF tracą na szczegółowości.",
         "level_small": "Mały",
         "levelHint_small": "ekran, e-mail",
         "level_medium": "Średni",
@@ -475,13 +462,27 @@
         "level_high": "Wysoka",
         "levelHint_high": "druk"
       },
+      "afterClick": {
+        "title": "Po kliknięciu",
+        "notice": "Wyświetl powiadomienie",
+        "noticeDescription": "Postęp i wynik w rogu ekranu.",
+        "copies": "Gdzie są zapisywane kopie",
+        "copiesSameFolder": "Obok oryginału, jako „{{name}}”.",
+        "copiesFixedFolder": "W folderze {{folder}}, jako „{{name}}”.",
+        "sampleName": "nazwa"
+      },
       "fileManagerMenu": {
         "section_macos": "Finder",
         "section_linux": "Menedżer plików",
         "title_macos": "Pokaż w menu Findera",
         "title_linux": "Pokaż w menu menedżera plików",
-        "description_macos": "Dodaje rc-compress do menu kontekstowego Findera, w Szybkich czynnościach: “Compress with rc-compress”, “Compress by…”, “Fit to size…”, “Remove metadata”. Wyłącz to przed usunięciem aplikacji. Następnie włącz je raz: kliknij plik prawym przyciskiem → Szybkie czynności → Dostosuj… i zaznacz każdą (ponownie po ponownym włączeniu tej opcji).",
-        "description_linux": "Dodaje rc-compress do menu kontekstowego Dolphina (KDE), Plików (GNOME) i Nemo (Cinnamon). Wyłącz to przed odinstalowaniem aplikacji."
+        "description_macos": "W menu „Szybkie działania”.",
+        "description_linux": "Dodaje rc-compress do menu kontekstowego Dolphina (KDE), Plików (GNOME) i Nemo (Cinnamon). Wyłącz to przed odinstalowaniem aplikacji.",
+        "stepsTitle": "Jednorazowa konfiguracja w Finderze",
+        "step1": "Kliknij prawym przyciskiem myszy dowolny plik.",
+        "step2": "Wybierz <strong>Szybkie działania</strong>, a potem <strong>Dostosuj…</strong>",
+        "step3": "Zaznacz pola wyboru przy czterech pozycjach rc-compress.",
+        "cleanUp": "Wyłącz tę opcję przed odinstalowaniem aplikacji rc-compress, bo inaczej jej pozycje w menu zostaną zachowane."
       }
     }
   },
@@ -1227,20 +1228,36 @@
   },
   "menuNotice": {
     "starting": "Uruchamianie…",
-    "compressing_one": "Pliki: {{count}} — trwa kompresja…",
-    "compressing_few": "Pliki: {{count}} — trwa kompresja…",
-    "compressing_many": "Pliki: {{count}} — trwa kompresja…",
-    "compressing_other": "Pliki: {{count}} — trwa kompresja…",
-    "done_one": "Skompresowane pliki: {{count}}.",
-    "done_few": "Skompresowane pliki: {{count}}.",
-    "done_many": "Skompresowane pliki: {{count}}.",
-    "done_other": "Skompresowane pliki: {{count}}.",
-    "failed_one": "Nieskompresowane pliki: {{count}}.",
-    "failed_few": "Nieskompresowane pliki: {{count}}.",
-    "failed_many": "Nieskompresowane pliki: {{count}}.",
-    "failed_other": "Nieskompresowane pliki: {{count}}.",
-    "open": "Otwórz rc-compress",
-    "close": "Zamknij"
+    "compressing": "Trwa kompresja 1 pliku",
+    "done_one": "1 plik został skompresowany",
+    "done_few": "Skompresowano {{count}} pliki",
+    "done_many": "Skompresowano {{count}} plików",
+    "done_other": "Skompresowano {{count}} plików",
+    "files_one": "1 plik",
+    "files_few": "{{count}} pliki",
+    "files_many": "{{count}} plików",
+    "files_other": "{{count}} plików",
+    "filesAndSize": "{{files}}, {{size}}",
+    "partly": "Pliki skompresowane: {{saved}}, nie zapisane: {{notSaved}}",
+    "noSmaller": "Pliku {{name}} nie da się już bardziej zmniejszyć",
+    "failedNamed": "Nie udało się skompresować pliku {{name}}",
+    "failed_one": "Nie udało się skompresować {{count}} pliku",
+    "failed_few": "Nie udało się skompresować {{count}} plików",
+    "failed_many": "Nie udało się skompresować {{count}} plików",
+    "failed_other": "Nie udało się skompresować {{count}} plików",
+    "unchanged": "Oryginalny plik pozostaje bez zmian.",
+    "keepsMetadata": "Oryginalny plik zachowuje swoje metadane.",
+    "nothing": "Nie ma czego kompresować",
+    "nothingHint": "Wybierz film, zdjęcie, plik audio albo PDF.",
+    "tooSmallNamed": "Pliku {{name}} nie da się zmniejszyć do tego rozmiaru",
+    "tooSmall_one": "Nie da się zmniejszyć tego pliku do takiego rozmiaru",
+    "tooSmall_few": "Nie da się zmniejszyć tych {{count}} plików do takiego rozmiaru",
+    "tooSmall_many": "Nie da się zmniejszyć {{count}} plików do tego rozmiaru",
+    "tooSmall_other": "Nie da się zmniejszyć {{count}} plików do tego rozmiaru",
+    "mp3Hint": "Można to zrobić, tworząc kopię w formacie MP3.",
+    "saveAsMp3": "Zapisz jako MP3",
+    "showInFolder": "Pokaż w folderze",
+    "seeWhy": "Pokaż powód"
   },
   "clips": {
     "title": "Klipy",

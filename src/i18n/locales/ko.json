@@ -426,45 +426,32 @@
       }
     },
     "rightClickMenu": {
+      "where": "파일이나 폴더를 마우스 오른쪽 버튼으로 클릭하고, <strong>추가 옵션 표시</strong>를 선택한 다음 <strong>rc-compress</strong>를 선택하세요.",
       "quickCompress": {
         "title": "빠른 압축",
+        "description": "각 파일 유형별로 사용되는 사전 설정.",
         "needsSaveLocation": "<setting>Output</setting> 또는 이 사전 설정에서 '매번 묻기' 이외의 저장 위치를 선택하면 빠른 압축이 묻지 않고 저장할 수 있습니다."
       },
-      "preset": {
-        "title_video": "비디오 사전 설정",
-        "title_image": "이미지 사전 설정",
-        "title_audio": "오디오 사전 설정",
-        "description_video": "비디오에 사용되는 설정.",
-        "description_image": "이미지에 사용되는 설정.",
-        "description_audio": "오디오 파일에 사용되는 설정입니다."
-      },
       "groups": {
-        "title": "내 그룹",
-        "description": "일부 파일 형식에는 자체 프리셋을 지정할 수 있습니다. 빠른 압축은 상단부터 그룹을 확인하여 파일 형식에 맞는 첫 번째 그룹을 사용하며, 해당되지 않는 파일은 위에 있는 프리셋을 사용합니다.",
-        "name": "이름",
-        "newName": "새 그룹",
         "fileTypes": "파일 유형",
-        "fileTypesPlaceholder_video": "예: mov, mkv",
-        "fileTypesPlaceholder_image": "예: png, heic",
-        "fileTypesPlaceholder_audio": "예: mp3, wav",
-        "kind": "미디어 종류",
         "kind_video": "동영상",
         "kind_image": "이미지",
         "kind_audio": "오디오",
         "preset": "{{name}}에 대한 사전 설정",
         "add": "추가",
-        "remove": "그룹 제거",
         "removeNamed": "{{name}} 제거하기",
-        "addTitle": "그룹 추가"
+        "fileTypesPlaceholder": "예: mov, mkv",
+        "addTypes": "파일 유형 추가",
+        "unknown": "rc-compress 앱은 {{types}} 파일을 압축할 수 없습니다."
       },
       "fitSize": {
-        "title": "크기에 맞게 조정",
-        "yourSize": "크기",
-        "description": "우클릭 메뉴의 “크기에 맞추기 > 사용자 지정 크기” 옵션은 파일을 지정된 크기 내에 맞게 압축합니다."
+        "title": "크기 맞추기",
+        "yourSize": "다른 크기",
+        "description": "메뉴에서 이 크기는 20 MB(디스코드)와 25 MB(이메일) 다음에 위치합니다."
       },
       "pdf": {
-        "title": "PDF 품질",
-        "description": "빠른 압축이 PDF를 얼마나 작게 만드는지. 텍스트는 선명하게 유지되고 선택할 수 있으며, 내부의 이미지는 해상도가 낮아집니다.",
+        "title": "PDF",
+        "description": "PDF 내의 사진만 디테일이 약간 손실됩니다.",
         "level_small": "작음",
         "levelHint_small": "화면, 이메일",
         "level_medium": "중간",
@@ -472,13 +459,27 @@
         "level_high": "높음",
         "levelHint_high": "인쇄"
       },
+      "afterClick": {
+        "title": "클릭 후",
+        "notice": "알림 표시",
+        "noticeDescription": "화면 모서리에 표시되는 진행 상황 및 결과.",
+        "copies": "복사본 저장 위치",
+        "copiesSameFolder": "원본 파일 옆에 “{{name}}”라는 이름으로 저장됩니다.",
+        "copiesFixedFolder": "{{folder}} 폴더에 “{{name}}”라는 이름으로 저장됩니다.",
+        "sampleName": "이름"
+      },
       "fileManagerMenu": {
         "section_macos": "Finder",
         "section_linux": "파일 관리자",
         "title_macos": "Finder 메뉴에 표시",
         "title_linux": "파일 관리자 메뉴에 표시",
-        "description_macos": "Finder의 오른쪽 클릭 메뉴에 있는 빠른 동작에 rc-compress를 추가합니다: “Compress with rc-compress”, “Compress by…”, “Fit to size…”, “Remove metadata”. 앱을 삭제하기 전에 끄세요. 그런 다음 한 번 켜세요: 파일을 오른쪽 클릭 → 빠른 동작 → 사용자화…에서 각각 체크합니다(이 옵션을 다시 켠 후에도 마찬가지).",
-        "description_linux": "Dolphin(KDE), 파일(GNOME), Nemo(Cinnamon)의 오른쪽 클릭 메뉴에 rc-compress를 추가합니다. 앱을 제거하기 전에 끄세요."
+        "description_macos": "“빠른 동작” 메뉴에서.",
+        "description_linux": "Dolphin(KDE), 파일(GNOME), Nemo(Cinnamon)의 오른쪽 클릭 메뉴에 rc-compress를 추가합니다. 앱을 제거하기 전에 끄세요.",
+        "stepsTitle": "Finder에서 한 번만 설정하면 됩니다",
+        "step1": "파일을 마우스 오른쪽 버튼으로 클릭합니다.",
+        "step2": "<strong>빠른 동작</strong>을 선택한 다음 <strong>사용자화…</strong>를 선택하세요.",
+        "step3": "네 개의 rc-compress 항목에 있는 확인란을 선택하세요.",
+        "cleanUp": "rc-compress 앱을 제거하기 전에 이 기능을 해제하십시오. 그렇지 않으면 해당 메뉴 항목이 그대로 남아 있게 됩니다."
       }
     }
   },
@@ -1169,11 +1170,24 @@
   },
   "menuNotice": {
     "starting": "시작하는 중…",
-    "compressing_other": "파일 {{count}}개 압축 중…",
-    "done_other": "파일 {{count}}개를 압축했습니다.",
-    "failed_other": "파일 {{count}}개를 압축하지 못했습니다.",
-    "open": "rc-compress 열기",
-    "close": "닫기"
+    "compressing": "1개의 파일을 압축 중입니다",
+    "done_other": "{{count}}개의 파일이 압축되었습니다",
+    "files_other": "{{count}}개의 파일",
+    "filesAndSize": "{{files}}, {{size}}",
+    "partly": "압축된 파일: {{saved}}개, 저장되지 않은 파일: {{notSaved}}개",
+    "noSmaller": "'{{name}}' 파일은 더 이상 압축할 수 없습니다",
+    "failedNamed": "'{{name}}' 파일을 압축할 수 없습니다",
+    "failed_other": "{{count}}개의 파일을 압축할 수 없습니다",
+    "unchanged": "원본 파일은 변경되지 않습니다.",
+    "keepsMetadata": "원본 파일은 메타데이터를 그대로 유지합니다.",
+    "nothing": "압축할 것이 없습니다",
+    "nothingHint": "동영상, 이미지, 오디오 파일 또는 PDF를 선택하세요.",
+    "tooSmallNamed": "{{name}} 파일을 그 정도로 작게 만들 수 없습니다",
+    "tooSmall_other": "{{count}}개의 파일을 그 정도로 작게 만들 수 없습니다",
+    "mp3Hint": "MP3 복사본을 사용하면 가능합니다.",
+    "saveAsMp3": "MP3로 저장",
+    "showInFolder": "폴더에서 보기",
+    "seeWhy": "이유 표시"
   },
   "clips": {
     "title": "클립",

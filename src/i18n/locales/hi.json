@@ -427,45 +427,32 @@
       }
     },
     "rightClickMenu": {
+      "where": "किसी भी फ़ाइल या फ़ोल्डर पर राइट-क्लिक करें, <strong>और अधिक विकल्प दिखाएँ</strong> चुनें, फिर <strong>rc-compress</strong> चुनें।",
       "quickCompress": {
         "title": "त्वरित संपीड़न",
+        "description": "प्रत्येक फ़ाइल प्रकार के लिए उपयोग किया जाने वाला प्रीसेट।",
         "needsSaveLocation": "\"हर बार पूछने\" के बजाय कोई अन्य सहेजने का स्थान चुनें, जैसे कि <setting>आउटपुट</setting> में या इन प्रीसेट्स में, ताकि त्वरित संपीडन बिना पूछे सहेज सके।"
       },
-      "preset": {
-        "title_video": "वीडियो प्रीसेट",
-        "title_image": "छवि प्रीसेट",
-        "title_audio": "ऑडियो प्रीसेट",
-        "description_video": "वीडियो के लिए उपयोग की जाने वाली सेटिंग्स।",
-        "description_image": "छवियों के लिए उपयोग की जाने वाली सेटिंग्स।",
-        "description_audio": "ऑडियो फ़ाइलों के लिए उपयोग की जाने वाली सेटिंग्स।"
-      },
       "groups": {
-        "title": "आपके समूह",
-        "description": "कुछ फ़ाइल प्रकारों को उनका अपना प्रीसेट दें। त्वरित संपीडन आपके समूहों को ऊपर से जाँचता है और पहले ऐसे समूह का उपयोग करता है जिसमें फ़ाइल का प्रकार मौजूद हो; अन्य फ़ाइलें ऊपर दिए गए प्रीसेट का उपयोग करती हैं।",
-        "name": "नाम",
-        "newName": "नया समूह",
         "fileTypes": "फ़ाइल प्रकार",
-        "fileTypesPlaceholder_video": "उदाहरण के लिए: mov, mkv",
-        "fileTypesPlaceholder_image": "उदाहरण के लिए: png, heic",
-        "fileTypesPlaceholder_audio": "उदाहरण के लिए: mp3, wav",
-        "kind": "मीडिया का प्रकार",
         "kind_video": "वीडियो",
         "kind_image": "छवियाँ",
         "kind_audio": "ऑडियो",
         "preset": "{{name}} के लिए प्रीसेट",
         "add": "जोड़ें",
-        "remove": "समूह हटाएँ",
         "removeNamed": "{{name}} हटाएँ",
-        "addTitle": "एक समूह जोड़ें"
+        "fileTypesPlaceholder": "जैसे mov, mkv",
+        "addTypes": "फ़ाइल प्रकार जोड़ें",
+        "unknown": "rc-compress ऐप {{types}} फ़ाइलों को संपीड़ित नहीं कर सकता।"
       },
       "fitSize": {
-        "title": "आकार के अनुसार फिट करें",
-        "yourSize": "आपका आकार",
-        "description": "राइट-क्लिक मेनू में “आकार के अनुसार > आपका आकार” आकार फ़ाइलों को उसके भीतर समाहित करने के लिए कंप्रेस करता है।"
+        "title": "फिट टू",
+        "yourSize": "एक अलग आकार",
+        "description": "मेनू में, यह आकार 20 एमबी (Discord) और 25 एमबी (ईमेल) के बाद आता है।"
       },
       "pdf": {
-        "title": "PDF गुणवत्ता",
-        "description": "Quick Compress PDFs को कितना छोटा बनाता है। टेक्स्ट स्पष्ट और चयन योग्य बना रहता है; अंदर की तस्वीरों का रिज़ॉल्यूशन कम कर दिया जाता है।",
+        "title": "पीडीएफ",
+        "description": "केवल PDF में मौजूद तस्वीरों का विवरण ही खोता है।",
         "level_small": "छोटा",
         "levelHint_small": "स्क्रीन, ईमेल",
         "level_medium": "मध्यम",
@@ -473,13 +460,27 @@
         "level_high": "उच्च",
         "levelHint_high": "मुद्रण"
       },
+      "afterClick": {
+        "title": "क्लिक के बाद",
+        "notice": "एक सूचना दिखाएँ",
+        "noticeDescription": "प्रगति और परिणाम, स्क्रीन के कोने में।",
+        "copies": "जहाँ कॉपीज़ सहेजी जाती हैं",
+        "copiesSameFolder": "मूल फ़ाइल के बगल में, \"{{name}}\" के रूप में।",
+        "copiesFixedFolder": "फ़ोल्डर {{folder}} में, \"{{name}}\" के रूप में।",
+        "sampleName": "नाम"
+      },
       "fileManagerMenu": {
         "section_macos": "Finder",
         "section_linux": "फ़ाइल मैनेजर",
         "title_macos": "Finder के मेनू में दिखाएँ",
         "title_linux": "फ़ाइल मैनेजर के मेनू में दिखाएँ",
-        "description_macos": "Finder के राइट-क्लिक मेनू में, त्वरित क्रियाएँ के अंतर्गत rc-compress जोड़ता है: “Compress with rc-compress”, “Compress by…”, “Fit to size…”, “Remove metadata”। ऐप हटाने से पहले इसे बंद करें। फिर इन्हें एक बार चालू करें: किसी फ़ाइल पर राइट-क्लिक करें → त्वरित क्रियाएँ → कस्टमाइज़ करें…, और हर एक पर टिक करें (इसे फिर से चालू करने के बाद दोबारा)।",
-        "description_linux": "Dolphin (KDE), Files (GNOME) और Nemo (Cinnamon) के राइट-क्लिक मेनू में rc-compress जोड़ता है। ऐप अनइंस्टॉल करने से पहले इसे बंद करें।"
+        "description_macos": "\"त्वरित क्रियाएँ\" मेनू में।",
+        "description_linux": "Dolphin (KDE), Files (GNOME) और Nemo (Cinnamon) के राइट-क्लिक मेनू में rc-compress जोड़ता है। ऐप अनइंस्टॉल करने से पहले इसे बंद करें।",
+        "stepsTitle": "फाइंडर में एक बार सेटअप",
+        "step1": "किसी भी फ़ाइल पर राइट-क्लिक करें।",
+        "step2": "<strong>त्वरित क्रियाएँ</strong> चुनें, फिर <strong>कस्टमाइज़ करें…</strong>",
+        "step3": "चार rc-compress आइटम्स के चेकबॉक्स चुनें।",
+        "cleanUp": "rc-compress ऐप को अनइंस्टॉल करने से पहले इसे बंद कर दें, अन्यथा इसके मेनू आइटम बने रहेंगे।"
       }
     }
   },
@@ -1187,14 +1188,28 @@
   },
   "menuNotice": {
     "starting": "शुरू हो रहा है…",
-    "compressing_one": "1 फ़ाइल कंप्रेस हो रही है…",
-    "compressing_other": "{{count}} फ़ाइलें कंप्रेस हो रही हैं…",
-    "done_one": "1 फ़ाइल कंप्रेस हुई।",
-    "done_other": "{{count}} फ़ाइलें कंप्रेस हुईं।",
-    "failed_one": "1 फ़ाइल कंप्रेस नहीं हो सकी।",
-    "failed_other": "{{count}} फ़ाइलें कंप्रेस नहीं हो सकीं।",
-    "open": "rc-compress खोलें",
-    "close": "बंद करें"
+    "compressing": "1 फ़ाइल संपीड़ित हो रही है",
+    "done_one": "1 फ़ाइल संपीड़ित की गई",
+    "done_other": "{{count}} फ़ाइलें संपीड़ित की गईं",
+    "files_one": "1 फ़ाइल",
+    "files_other": "{{count}} फ़ाइलें",
+    "filesAndSize": "{{files}}, {{size}}",
+    "partly": "संपीड़ित फाइलें: {{saved}}, सहेजी नहीं गईं: {{notSaved}}",
+    "noSmaller": "फ़ाइल {{name}} को और छोटा नहीं किया जा सकता",
+    "failedNamed": "फ़ाइल {{name}} को संपीड़ित नहीं किया जा सका",
+    "failed_one": "{{count}} फ़ाइल संपीड़ित नहीं की जा सकी",
+    "failed_other": "{{count}} फ़ाइलें संपीड़ित नहीं की जा सकीं",
+    "unchanged": "मूल फ़ाइल अपरिवर्तित रहती है।",
+    "keepsMetadata": "मूल फ़ाइल अपनी मेटाडेटा बरकरार रखती है।",
+    "nothing": "संपीड़ित करने के लिए कुछ भी नहीं है",
+    "nothingHint": "एक वीडियो, एक छवि, एक ऑडियो फ़ाइल या एक PDF चुनें।",
+    "tooSmallNamed": "फ़ाइल {{name}} को इतना छोटा नहीं बनाया जा सकता",
+    "tooSmall_one": "{{count}} फ़ाइल को इतना छोटा नहीं बनाया जा सकता",
+    "tooSmall_other": "{{count}} फ़ाइलों को इतना छोटा नहीं बनाया जा सकता",
+    "mp3Hint": "MP3 कॉपी के साथ यह संभव है।",
+    "saveAsMp3": "MP3 के रूप में सहेजें",
+    "showInFolder": "फ़ोल्डर में दिखाएँ",
+    "seeWhy": "कारण दिखाएँ"
   },
   "clips": {
     "title": "क्लिप",

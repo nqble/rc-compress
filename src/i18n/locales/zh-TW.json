@@ -426,45 +426,32 @@
       }
     },
     "rightClickMenu": {
+      "where": "右鍵點擊任何檔案或資料夾，選擇<strong>顯示更多選項</strong>，然後選擇<strong>rc-compress</strong>。",
       "quickCompress": {
         "title": "快速壓縮",
+        "description": "適用於每種檔案類型的預設設定。",
         "needsSaveLocation": "請在 <setting>Output</setting> 或這些預設中選擇一個儲存位置，而非每次都詢問，如此快速壓縮才能在不詢問的情況下儲存。"
       },
-      "preset": {
-        "title_video": "影片預設值",
-        "title_image": "影像預設值",
-        "title_audio": "音訊預設值",
-        "description_video": "用於影片的設定。",
-        "description_image": "用於影像的設定。",
-        "description_audio": "用於音訊檔案的設定。"
-      },
       "groups": {
-        "title": "您的群組",
-        "description": "為某些檔案類型指定專屬的預設設定。快速壓縮會由上而下檢查您的群組，並使用第一個符合該檔案類型的群組；其他檔案則會使用上方的預設設定。",
-        "name": "名稱",
-        "newName": "新群組",
         "fileTypes": "檔案類型",
-        "fileTypesPlaceholder_video": "例如：mov、mkv",
-        "fileTypesPlaceholder_image": "例如：png、heic",
-        "fileTypesPlaceholder_audio": "例如：mp3、wav",
-        "kind": "媒體類型",
         "kind_video": "影片",
         "kind_image": "圖片",
         "kind_audio": "音訊",
         "preset": "{{name}} 的預設設定",
         "add": "新增",
-        "remove": "移除群組",
         "removeNamed": "移除 {{name}}",
-        "addTitle": "新增群組"
+        "fileTypesPlaceholder": "例如：mov、mkv",
+        "addTypes": "新增檔案類型",
+        "unknown": "rc-compress 應用程式無法壓縮 {{types}} 檔案。"
       },
       "fitSize": {
-        "title": "調整至尺寸",
-        "yourSize": "您的大小",
-        "description": "右鍵選單中的「調整至尺寸 > 自訂尺寸」會將檔案壓縮到符合該尺寸範圍內。"
+        "title": "調整至",
+        "yourSize": "另一種大小",
+        "description": "在選單中，此大小位於 20 MB（Discord）和 25 MB（電子郵件）之後。"
       },
       "pdf": {
-        "title": "PDF 品質",
-        "description": "快速壓縮會將 PDF 縮小到什麼程度。文字保持清晰且可選取；內部的圖片則會降低解析度。",
+        "title": "PDF 檔案",
+        "description": "僅 PDF 中的圖片會損失細節。",
         "level_small": "小型",
         "levelHint_small": "螢幕、電子郵件",
         "level_medium": "中等",
@@ -472,13 +459,27 @@
         "level_high": "高",
         "levelHint_high": "列印"
       },
+      "afterClick": {
+        "title": "點擊後",
+        "notice": "顯示通知",
+        "noticeDescription": "進度與結果顯示於螢幕角落。",
+        "copies": "副本的儲存位置",
+        "copiesSameFolder": "與原始檔並列，檔名為「{{name}}」。",
+        "copiesFixedFolder": "儲存於 {{folder}} 資料夾中，檔案名為「{{name}}」。",
+        "sampleName": "名稱"
+      },
       "fileManagerMenu": {
         "section_macos": "Finder",
         "section_linux": "檔案管理員",
         "title_macos": "在 Finder 選單中顯示",
         "title_linux": "在檔案管理員選單中顯示",
-        "description_macos": "將 rc-compress 加入 Finder 右鍵選單的「快速動作」：“Compress with rc-compress”, “Compress by…”, “Fit to size…”, “Remove metadata”。刪除 App 前請先關閉此項。 接著啟用一次：在檔案上按右鍵 → 快速動作 → 自訂…，勾選每一項（重新開啟此項後需再次勾選）。",
-        "description_linux": "將 rc-compress 加入 Dolphin（KDE）、檔案（GNOME）和 Nemo（Cinnamon）的右鍵選單。解除安裝 App 前請先關閉此項。"
+        "description_macos": "在「快速動作」選單中。",
+        "description_linux": "將 rc-compress 加入 Dolphin（KDE）、檔案（GNOME）和 Nemo（Cinnamon）的右鍵選單。解除安裝 App 前請先關閉此項。",
+        "stepsTitle": "在 Finder 中進行一次設定",
+        "step1": "右鍵點擊任何檔案。",
+        "step2": "選擇<strong>快速動作</strong>，然後選擇<strong>自訂…</strong>",
+        "step3": "勾選四個 rc-compress 項目的核取方塊。",
+        "cleanUp": "在解除安裝 rc-compress 應用程式之前，請先關閉此功能，否則其選單項目將會保留。"
       }
     }
   },
@@ -1169,11 +1170,24 @@
   },
   "menuNotice": {
     "starting": "正在啟動…",
-    "compressing_other": "正在壓縮 {{count}} 個檔案…",
-    "done_other": "已壓縮 {{count}} 個檔案。",
-    "failed_other": "有 {{count}} 個檔案無法壓縮。",
-    "open": "開啟 rc-compress",
-    "close": "關閉"
+    "compressing": "正在壓縮 1 個檔案",
+    "done_other": "已壓縮 {{count}} 個檔案",
+    "files_other": "{{count}} 個檔案",
+    "filesAndSize": "{{files}}、{{size}}",
+    "partly": "已壓縮的檔案：{{saved}} 個，未儲存的檔案：{{notSaved}} 個",
+    "noSmaller": "檔案「{{name}}」無法再縮小了",
+    "failedNamed": "無法壓縮檔案 {{name}}",
+    "failed_other": "無法壓縮 {{count}} 個檔案",
+    "unchanged": "原始檔案保持不變。",
+    "keepsMetadata": "原始檔案將保留其元資料。",
+    "nothing": "沒有任何內容需要壓縮",
+    "nothingHint": "選擇一個影片、圖片、音訊檔案或 PDF 檔案。",
+    "tooSmallNamed": "無法將檔案「{{name}}」壓縮至該大小",
+    "tooSmall_other": "有 {{count}} 個檔案無法壓縮至該大小",
+    "mp3Hint": "透過 MP3 副本即可實現。",
+    "saveAsMp3": "另存為 MP3",
+    "showInFolder": "在資料夾中顯示",
+    "seeWhy": "顯示原因"
   },
   "clips": {
     "title": "片段",
