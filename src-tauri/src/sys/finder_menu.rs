@@ -5,11 +5,13 @@
 //! `explorer_menu.rs`). The app writes them when Settings -> Right-click Menu's switch is on (the
 //! Mac app has no installer) and deletes them when it is turned off.
 //!
-//! Finder offers no submenus here, so "Compress by…" and "Fit to size…" ask with a list.
+//! Finder offers no submenus here, so "Compress by…" and "Fit to size…" ask with a list. The four keep the names
+//! they had before Windows' items were renamed: macOS sees a renamed one as new, so it would be off again.
 //! Windows: the installer's Explorer entries instead (`src-tauri/windows/hooks.nsh`). Linux: `linux_menu.rs`.
 use std::path::{Path, PathBuf};
 
-/// One Quick Action: its name in Finder & the shell script it runs (`APP` is the executable)
+/// One Quick Action: its name in Finder & the shell script it runs (`APP` is the executable, `YOUR_SIZE` the
+/// size set in the app, e.g. "50 MB")
 struct QuickAction {
     title: &'static str,
     script: &'static str,
@@ -35,13 +37,13 @@ const QUICK_ACTIONS: [QuickAction; 4] = [
     },
     QuickAction {
         title: "Fit to size…",
-        script: r#"choice=$(osascript -l JavaScript -e 'ObjC.import("AppKit"); $.NSApplication.sharedApplication; $.NSApp.activateIgnoringOtherApps(true); var app = Application.currentApplication(); app.includeStandardAdditions = true; var choice = app.chooseFromList(["8 MB (Discord)","10 MB (Discord)","25 MB (Email)","Your size (set in the app)"], {withTitle: "rc-compress", withPrompt: "Make the files fit within:", defaultItems: ["10 MB (Discord)"]}); choice === false ? "false" : choice[0]')
+        script: r#"choice=$(osascript -l JavaScript -e 'ObjC.import("AppKit"); $.NSApplication.sharedApplication; $.NSApp.activateIgnoringOtherApps(true); var app = Application.currentApplication(); app.includeStandardAdditions = true; var choice = app.chooseFromList(["20 MB (Discord)","25 MB (email)","YOUR_SIZE","Other size…"], {withTitle: "rc-compress", withPrompt: "Make the files fit within:", defaultItems: ["20 MB (Discord)"]}); choice === false ? "false" : choice[0]')
 case "$choice" in
-  "8 MB"*) size=8 ;;
-  "10 MB"*) size=10 ;;
-  "25 MB"*) size=25 ;;
-  "Your size"*) size=custom ;;
-  *) exit 0 ;;
+  "false") exit 0 ;;
+  "20 MB ("*) size=20 ;;
+  "25 MB ("*) size=25 ;;
+  "Other size…") "$APP" --change-fit-size "$@"; exit 0 ;;
+  *) size=custom ;;
 esac
 "$APP" "--fit-to=$size" "$@""#,
     },
@@ -64,13 +66,14 @@ pub struct BundleFile {
     pub contents: String,
 }
 
-/// Every file of the four Quick Actions, for the app at `executable`
-pub fn bundle_files(executable: &Path) -> Vec<BundleFile> {
+/// Every file of the four Quick Actions, for the app at `executable`; `your_size` names the size set in the app
+pub fn bundle_files(executable: &Path, your_size: &str) -> Vec<BundleFile> {
     let quoted = shell_quote(&executable.display().to_string());
     QUICK_ACTIONS
         .iter()
         .flat_map(|action| {
-            let script = format!("APP={quoted}\n{}\n", action.script);
+            let script = action.script.replace("YOUR_SIZE", your_size);
+            let script = format!("APP={quoted}\n{script}\n");
             let folder = PathBuf::from(format!("{}.workflow", action.title)).join("Contents");
             [
                 BundleFile {
@@ -296,10 +299,10 @@ mod platform {
         Ok(PathBuf::from(home).join("Library/Services"))
     }
 
-    pub fn apply(enabled: bool) -> Result<(), String> {
+    pub fn apply(enabled: bool, your_size: &str) -> Result<(), String> {
         let folder = services_folder()?;
         let is_changed = if enabled {
-            install(&folder)?
+            install(&folder, your_size)?
         } else {
             uninstall(&folder)?
         };
@@ -312,10 +315,10 @@ mod platform {
     }
 
     /// Writes the files that are missing or out of date; returns whether any was
-    fn install(folder: &Path) -> Result<bool, String> {
+    fn install(folder: &Path, your_size: &str) -> Result<bool, String> {
         let executable = std::env::current_exe().map_err(|err| err.to_string())?;
         let mut is_changed = false;
-        for file in bundle_files(&executable) {
+        for file in bundle_files(&executable, your_size) {
             let path = folder.join(&file.path);
             if std::fs::read_to_string(&path).ok().as_deref() == Some(file.contents.as_str()) {
                 continue;
@@ -354,6 +357,8 @@ mod platform {
 mod tests {
     use super::*;
 
+    const YOUR_SIZE: &str = "50 MB";
+
     fn script_of(files: &[BundleFile], title: &str) -> String {
         let path = PathBuf::from(format!("{title}.workflow/Contents/document.wflow"));
         files
@@ -365,7 +370,7 @@ mod tests {
 
     #[test]
     fn finder_lists_them_only_with_an_icon_and_a_background() {
-        let files = bundle_files(Path::new("/a"));
+        let files = bundle_files(Path::new("/a"), YOUR_SIZE);
         let info_plists: Vec<_> = files.iter().filter(|file| file.path.ends_with("Info.plist")).collect();
         assert_eq!(info_plists.len(), 4);
         for file in info_plists {
@@ -376,9 +381,10 @@ mod tests {
 
     #[test]
     fn four_quick_actions_of_two_files_each() {
-        let files = bundle_files(Path::new(
-            "/Applications/rc-compress.app/Contents/MacOS/compressO",
-        ));
+        let files = bundle_files(
+            Path::new("/Applications/rc-compress.app/Contents/MacOS/compressO"),
+            YOUR_SIZE,
+        );
         assert_eq!(files.len(), 8);
         assert_eq!(bundle_folders().len(), 4);
         for folder in bundle_folders() {
@@ -388,9 +394,10 @@ mod tests {
 
     #[test]
     fn each_action_runs_the_app_with_its_menu_option() {
-        let files = bundle_files(Path::new(
-            "/Applications/rc-compress.app/Contents/MacOS/compressO",
-        ));
+        let files = bundle_files(
+            Path::new("/Applications/rc-compress.app/Contents/MacOS/compressO"),
+            YOUR_SIZE,
+        );
         let expected = [
             ("Compress with rc-compress", "--quick-compress"),
             ("Compress by…", "--compress-by="),
@@ -412,7 +419,7 @@ mod tests {
 
     #[test]
     fn the_lists_open_in_front() {
-        let files = bundle_files(Path::new("/a"));
+        let files = bundle_files(Path::new("/a"), YOUR_SIZE);
         for title in ["Compress by…", "Fit to size…"] {
             let script = script_of(&files, title);
             assert!(
@@ -425,7 +432,7 @@ mod tests {
 
     #[test]
     fn the_lists_offer_what_the_app_accepts() {
-        let files = bundle_files(Path::new("/a"));
+        let files = bundle_files(Path::new("/a"), YOUR_SIZE);
         let compress_by = script_of(&files, "Compress by…");
         for percent in crate::sys::explorer_menu::COMPRESS_BY_PERCENTS {
             assert!(
@@ -440,7 +447,9 @@ mod tests {
                 "{megabytes} MB"
             );
         }
+        assert!(fit_to.contains("&quot;50 MB&quot;"), "names the user's size");
         assert!(fit_to.contains("size=custom"));
+        assert!(fit_to.contains("--change-fit-size"));
     }
 
     #[test]
@@ -449,7 +458,7 @@ mod tests {
             shell_quote("/Apps/Jo's/compressO"),
             r"'/Apps/Jo'\''s/compressO'"
         );
-        let files = bundle_files(Path::new("/Apps/A & B/compressO"));
+        let files = bundle_files(Path::new("/Apps/A & B/compressO"), YOUR_SIZE);
         assert!(script_of(&files, "Remove metadata").contains("APP='/Apps/A &amp; B/compressO'"));
     }
 }

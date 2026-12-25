@@ -15,6 +15,7 @@ use super::explorer_menu::{
     COMPRESS_BY_ARG, COMPRESS_BY_PERCENTS, FIT_SIZES_IN_MB, FIT_TO_ARG, QUICK_COMPRESS_ARG,
     REMOVE_METADATA_ARG,
 };
+use super::fit_size_setting::CHANGE_FIT_SIZE_ARG;
 
 /// Where each file manager reads its entries, relative to the user's data folder
 /// (`~/.local/share`)
@@ -24,7 +25,7 @@ const NEMO_ACTIONS: &str = "nemo/actions";
 
 /// Nemo's four items: the ones the Windows menu's submenus would hide
 const NEMO_COMPRESS_BY_PERCENT: u8 = 50;
-const NEMO_FIT_SIZE_IN_MB: u16 = 10;
+const NEMO_FIT_SIZE_IN_MB: u16 = 20;
 
 /// One item of the menu: its name & the option it launches the app with
 struct MenuItem {
@@ -47,19 +48,20 @@ fn fit_to(size: &str) -> String {
     format!("{FIT_TO_ARG}{size}")
 }
 
-/// The sizes of "Fit to size", with their names as on Windows (`hooks.nsh`)
-fn fit_sizes() -> Vec<MenuItem> {
+/// The sizes of "Fit to", with their names as on Windows (`hooks.nsh`); `your_size` is the one set in
+/// the app, e.g. "50 MB"
+fn fit_sizes(your_size: &str) -> Vec<MenuItem> {
     let mut sizes: Vec<MenuItem> = FIT_SIZES_IN_MB
         .iter()
         .map(|megabytes| {
-            let purpose = if *megabytes < 25 { "Discord" } else { "Email" };
+            let purpose = if *megabytes < 25 { "Discord" } else { "email" };
             item(
                 format!("{megabytes} MB ({purpose})"),
                 fit_to(&megabytes.to_string()),
             )
         })
         .collect();
-    sizes.push(item("Your size (set in the app)", fit_to("custom")));
+    sizes.push(item(your_size, fit_to("custom")));
     sizes
 }
 
@@ -71,11 +73,11 @@ pub struct EntryFile {
     pub is_executable: bool,
 }
 
-/// Every file of the entries, for the app at `executable`
-pub fn entry_files(executable: &Path) -> Vec<EntryFile> {
+/// Every file of the entries, for the app at `executable`; `your_size` names the size set in the app
+pub fn entry_files(executable: &Path, your_size: &str) -> Vec<EntryFile> {
     let executable = executable.display().to_string();
-    let mut files = vec![kde_service_menu(&executable)];
-    files.extend(nautilus_scripts(&executable));
+    let mut files = vec![kde_service_menu(&executable, your_size)];
+    files.extend(nautilus_scripts(&executable, your_size));
     files.extend(nemo_actions(&executable));
     files
 }
@@ -108,17 +110,18 @@ fn desktop_quote(text: &str) -> String {
     format!("\"{}\"", quoted.replace('\\', r"\\"))
 }
 
-fn kde_service_menu(executable: &str) -> EntryFile {
+fn kde_service_menu(executable: &str, your_size: &str) -> EntryFile {
     let mut items = vec![item("Quick Compress", QUICK_COMPRESS_ARG)];
     for percent in COMPRESS_BY_PERCENTS {
         items.push(item(
-            format!("Compress by {percent}%"),
+            format!("Make smaller by {percent}%"),
             compress_by(percent),
         ));
     }
-    for size in fit_sizes() {
+    for size in fit_sizes(your_size) {
         items.push(item(format!("Fit to {}", size.title), size.option));
     }
+    items.push(item("Fit to other size…", CHANGE_FIT_SIZE_ARG));
     items.push(item("Remove metadata", REMOVE_METADATA_ARG));
 
     // Dolphin orders a submenu's actions by id as text, so a zero keeps item02 before item10
@@ -160,21 +163,21 @@ fn nautilus_script(path: PathBuf, executable: &str, option: &str) -> EntryFile {
     }
 }
 
-/// Nautilus shows a script's file name as it is, in name order (numbers by value: 8 MB before 10
-/// MB), so the names carry no ordering number; the top level is in alphabetical order. A name with
-/// `%` is left out of the menu altogether, so "Compress by" says "percent".
-fn nautilus_scripts(executable: &str) -> Vec<EntryFile> {
+/// Nautilus shows a script's file name as it is, in name order (numbers by value), so the names carry no ordering number; the top level is in alphabetical order. A name with
+/// `%` is left out of the menu altogether, so "Make smaller by" says "percent".
+fn nautilus_scripts(executable: &str, your_size: &str) -> Vec<EntryFile> {
     let mut scripts = vec![nautilus_script(
         "Quick Compress".into(),
         executable,
         QUICK_COMPRESS_ARG,
     )];
     for percent in COMPRESS_BY_PERCENTS {
-        let path = Path::new("Compress by").join(format!("{percent} percent"));
+        let path = Path::new("Make smaller by").join(format!("{percent} percent"));
         scripts.push(nautilus_script(path, executable, &compress_by(percent)));
     }
-    for size in fit_sizes() {
-        let path = Path::new("Fit to size").join(size.title);
+    let other_size = item("Other size…", CHANGE_FIT_SIZE_ARG);
+    for size in fit_sizes(your_size).into_iter().chain([other_size]) {
+        let path = Path::new("Fit to").join(size.title);
         scripts.push(nautilus_script(path, executable, &size.option));
     }
     scripts.push(nautilus_script(
@@ -189,12 +192,12 @@ fn nemo_actions(executable: &str) -> Vec<EntryFile> {
     let items = [
         (
             "quick",
-            item("Compress with rc-compress", QUICK_COMPRESS_ARG),
+            item("Quick Compress (rc-compress)", QUICK_COMPRESS_ARG),
         ),
         (
             "compress-by",
             item(
-                format!("Compress by {NEMO_COMPRESS_BY_PERCENT}% (rc-compress)"),
+                format!("Make {NEMO_COMPRESS_BY_PERCENT}% smaller (rc-compress)"),
                 compress_by(NEMO_COMPRESS_BY_PERCENT),
             ),
         ),
@@ -242,11 +245,11 @@ fn data_folder() -> Result<PathBuf, String> {
     Ok(PathBuf::from(home).join(".local/share"))
 }
 
-/// Adds (`true`) or removes the entries
-pub fn apply(enabled: bool) -> Result<(), String> {
+/// Adds (`true`) or removes the entries; `your_size` names the size set in the app
+pub fn apply(enabled: bool, your_size: &str) -> Result<(), String> {
     let folder = data_folder()?;
     if enabled {
-        write_entries(&folder, &entry_files(&launched_executable()?))
+        write_entries(&folder, &entry_files(&launched_executable()?, your_size))
     } else {
         remove_entries(&folder)
     }
@@ -342,6 +345,7 @@ mod tests {
     use super::*;
 
     const EXECUTABLE: &str = "/usr/bin/compressO";
+    const YOUR_SIZE: &str = "50 MB";
 
     fn contents_of(files: &[EntryFile], path: &str) -> String {
         files
@@ -353,7 +357,7 @@ mod tests {
 
     #[test]
     fn kde_gets_the_whole_menu_in_one_submenu() {
-        let menu = contents_of(&entry_files(Path::new(EXECUTABLE)), KDE_SERVICE_MENU);
+        let menu = contents_of(&entry_files(Path::new(EXECUTABLE), YOUR_SIZE), KDE_SERVICE_MENU);
         assert!(menu.contains("X-KDE-Submenu=rc-compress"));
         assert!(menu.contains("Exec=\"/usr/bin/compressO\" --quick-compress %F"));
         for percent in COMPRESS_BY_PERCENTS {
@@ -368,7 +372,8 @@ mod tests {
                 "{megabytes} MB"
             );
         }
-        assert!(menu.contains("--fit-to=custom %F"));
+        assert!(menu.contains("Name=Fit to 50 MB\nExec=\"/usr/bin/compressO\" --fit-to=custom %F"));
+        assert!(menu.contains("--change-fit-size %F"));
         assert!(menu.contains("--remove-metadata %F"));
         // Every action listed is defined, & the other way round
         let actions = menu
@@ -381,8 +386,8 @@ mod tests {
 
     #[test]
     fn kde_action_ids_sort_in_menu_order_as_text() {
-        // Dolphin sorts the ids as text (item1, item10, item2… put "Compress by 90%" second)
-        let menu = contents_of(&entry_files(Path::new(EXECUTABLE)), KDE_SERVICE_MENU);
+        // Dolphin sorts the ids as text (item1, item10, item2… put "Make smaller by 90%" second)
+        let menu = contents_of(&entry_files(Path::new(EXECUTABLE), YOUR_SIZE), KDE_SERVICE_MENU);
         let listed = menu
             .lines()
             .find_map(|line| line.strip_prefix("Actions="))
@@ -422,7 +427,7 @@ mod tests {
 
     #[test]
     fn nautilus_scripts_make_the_windows_submenus() {
-        let files = entry_files(Path::new(EXECUTABLE));
+        let files = entry_files(Path::new(EXECUTABLE), YOUR_SIZE);
         let quick = contents_of(&files, "nautilus/scripts/rc-compress/Quick Compress");
         assert_eq!(
             quick,
@@ -430,14 +435,16 @@ mod tests {
         );
         let half = contents_of(
             &files,
-            "nautilus/scripts/rc-compress/Compress by/50 percent",
+            "nautilus/scripts/rc-compress/Make smaller by/50 percent",
         );
         assert!(half.contains("--compress-by=50 \"$@\""));
         let custom = contents_of(
             &files,
-            "nautilus/scripts/rc-compress/Fit to size/Your size (set in the app)",
+            "nautilus/scripts/rc-compress/Fit to/50 MB",
         );
         assert!(custom.contains("--fit-to=custom"));
+        let other = contents_of(&files, "nautilus/scripts/rc-compress/Fit to/Other size…");
+        assert!(other.contains("--change-fit-size"));
         assert!(files
             .iter()
             .filter(|file| file.path.starts_with(NAUTILUS_SCRIPTS))
@@ -447,7 +454,7 @@ mod tests {
     #[test]
     fn nautilus_names_have_no_percent_sign_or_ordering_number() {
         // Nautilus leaves a script whose name has `%` out of its menu (checked in Files 46)
-        let files = entry_files(Path::new(EXECUTABLE));
+        let files = entry_files(Path::new(EXECUTABLE), YOUR_SIZE);
         for file in files
             .iter()
             .filter(|file| file.path.starts_with(NAUTILUS_SCRIPTS))
@@ -471,20 +478,33 @@ mod tests {
         let others = folder.join("nautilus/scripts/My own script");
         std::fs::write(&others, "#!/bin/sh\n").unwrap();
 
-        let files = entry_files(Path::new(EXECUTABLE));
+        let files = entry_files(Path::new(EXECUTABLE), YOUR_SIZE);
         write_entries(&folder, &files).unwrap();
         assert!(!old.exists(), "the old script is gone");
         assert!(folder
             .join(NAUTILUS_SCRIPTS)
-            .join("Compress by/50 percent")
+            .join("Make smaller by/50 percent")
             .exists());
         assert!(others.exists(), "the user's own script stays");
         let _ = std::fs::remove_dir_all(&folder);
     }
 
     #[test]
+    fn a_changed_size_replaces_its_script() {
+        let folder =
+            std::env::temp_dir().join(format!("rc-compress-new-size-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&folder);
+        let sizes = folder.join(NAUTILUS_SCRIPTS).join("Fit to");
+        write_entries(&folder, &entry_files(Path::new(EXECUTABLE), "50 MB")).unwrap();
+        write_entries(&folder, &entry_files(Path::new(EXECUTABLE), "12.5 MB")).unwrap();
+        assert!(sizes.join("12.5 MB").exists());
+        assert!(!sizes.join("50 MB").exists());
+        let _ = std::fs::remove_dir_all(&folder);
+    }
+
+    #[test]
     fn nemo_gets_four_actions() {
-        let files = entry_files(Path::new(EXECUTABLE));
+        let files = entry_files(Path::new(EXECUTABLE), YOUR_SIZE);
         let nemo: Vec<_> = files
             .iter()
             .filter(|file| file.path.starts_with(NEMO_ACTIONS))
@@ -498,12 +518,12 @@ mod tests {
             .any(|file| file.contents.contains("--compress-by=50 %F")));
         assert!(nemo
             .iter()
-            .any(|file| file.contents.contains("--fit-to=10 %F")));
+            .any(|file| file.contents.contains("--fit-to=20 %F")));
     }
 
     #[test]
     fn the_switch_removes_exactly_what_it_wrote() {
-        let files = entry_files(Path::new(EXECUTABLE));
+        let files = entry_files(Path::new(EXECUTABLE), YOUR_SIZE);
         let removed = entry_paths();
         for file in &files {
             assert!(
@@ -536,7 +556,7 @@ mod tests {
         std::fs::create_dir_all(others.parent().unwrap()).unwrap();
         std::fs::write(&others, "#!/bin/sh\n").unwrap();
 
-        let files = entry_files(Path::new(EXECUTABLE));
+        let files = entry_files(Path::new(EXECUTABLE), YOUR_SIZE);
         write_entries(&folder, &files).unwrap();
         write_entries(&folder, &files).unwrap();
         for file in &files {

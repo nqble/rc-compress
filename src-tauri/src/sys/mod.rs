@@ -11,6 +11,7 @@ pub mod early_launches;
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 pub mod finder_menu;
 pub mod file_manager_menu;
+pub mod fit_size_setting;
 pub mod fs;
 pub mod history;
 pub mod keep_awake;
@@ -22,8 +23,6 @@ pub mod linux_clipboard;
 // The entries are made & tested on every system, written on Linux
 #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
 pub mod linux_menu;
-// Shown on Linux only (no tray icon); its position is tested on every system
-#[cfg_attr(not(target_os = "linux"), allow(dead_code))]
 pub mod menu_notice;
 pub mod logging;
 pub mod native_text;

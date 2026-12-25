@@ -426,45 +426,32 @@
       }
     },
     "rightClickMenu": {
+      "where": "Klik kanan pada file atau folder apa pun, pilih <strong>Tampilkan opsi lainnya</strong>, lalu <strong>rc-compress</strong>.",
       "quickCompress": {
         "title": "Kompresi Cepat",
+        "description": "Pengaturan bawaan yang digunakan untuk setiap jenis file.",
         "needsSaveLocation": "Pilih lokasi penyimpanan selain Tanya setiap saat, di <setting>Output</setting> atau di prasetel ini, agar Kompresi Cepat dapat menyimpan tanpa bertanya."
       },
-      "preset": {
-        "title_video": "Prasetel video",
-        "title_image": "Prasetel gambar",
-        "title_audio": "Prasetel audio",
-        "description_video": "Pengaturan yang digunakan untuk video.",
-        "description_image": "Pengaturan yang digunakan untuk gambar.",
-        "description_audio": "Pengaturan yang digunakan untuk file audio."
-      },
       "groups": {
-        "title": "Grup Anda",
-        "description": "Berikan beberapa jenis file prasetelnya sendiri. Kompresi Cepat memeriksa grup Anda dari atas dan menggunakan grup pertama yang mencakup jenis file tersebut; file lain menggunakan prasetel di atas.",
-        "name": "Nama",
-        "newName": "Grup baru",
         "fileTypes": "Jenis file",
-        "fileTypesPlaceholder_video": "misalnya mov, mkv",
-        "fileTypesPlaceholder_image": "misalnya png, heic",
-        "fileTypesPlaceholder_audio": "misalnya mp3, wav",
-        "kind": "Jenis media",
         "kind_video": "Video",
         "kind_image": "Gambar",
         "kind_audio": "Audio",
         "preset": "Prasetel untuk {{name}}",
         "add": "Tambah",
-        "remove": "Hapus grup",
         "removeNamed": "Hapus {{name}}",
-        "addTitle": "Tambah grup"
+        "fileTypesPlaceholder": "misalnya: mov, mkv",
+        "addTypes": "Tambahkan jenis file",
+        "unknown": "Aplikasi rc-compress tidak dapat mengompres file {{types}}."
       },
       "fitSize": {
-        "title": "Sesuaikan dengan ukuran",
-        "yourSize": "Ukuran Anda",
-        "description": "Ukuran “Cocokkan dengan ukuran > Ukuran Anda” di menu klik kanan akan mengompres file agar muat di dalam ukuran tersebut."
+        "title": "Sesuaikan dengan",
+        "yourSize": "Ukuran yang berbeda",
+        "description": "Di menu tersebut, ukuran ini berada setelah 20 MB (Discord) dan 25 MB (email)."
       },
       "pdf": {
-        "title": "Kualitas PDF",
-        "description": "Seberapa kecil ukuran PDF yang dihasilkan oleh Kompresi Cepat. Teks tetap tajam dan dapat dipilih; gambar di dalamnya akan mendapatkan resolusi yang lebih rendah.",
+        "title": "PDF",
+        "description": "Hanya gambar-gambar dalam PDF yang kehilangan detailnya.",
         "level_small": "Kecil",
         "levelHint_small": "layar, email",
         "level_medium": "Sedang",
@@ -472,13 +459,27 @@
         "level_high": "Tinggi",
         "levelHint_high": "pencetakan"
       },
+      "afterClick": {
+        "title": "Setelah diklik",
+        "notice": "Tampilkan pemberitahuan",
+        "noticeDescription": "Kemajuan dan hasil, di sudut layar.",
+        "copies": "Tempat penyimpanan salinan tersebut",
+        "copiesSameFolder": "Di samping file aslinya, dengan nama “{{name}}”.",
+        "copiesFixedFolder": "Di folder {{folder}}, dengan nama “{{name}}”.",
+        "sampleName": "nama"
+      },
       "fileManagerMenu": {
         "section_macos": "Finder",
         "section_linux": "Pengelola file",
         "title_macos": "Tampilkan di menu Finder",
         "title_linux": "Tampilkan di menu pengelola file",
-        "description_macos": "Menambahkan rc-compress ke menu klik kanan Finder, di Tindakan Cepat: “Compress with rc-compress”, “Compress by…”, “Fit to size…”, “Remove metadata”. Matikan ini sebelum menghapus aplikasi. Lalu nyalakan sekali: klik kanan file → Tindakan Cepat → Sesuaikan…, dan centang masing-masing (lagi setelah Anda menyalakan ini kembali).",
-        "description_linux": "Menambahkan rc-compress ke menu klik kanan Dolphin (KDE), File (GNOME), dan Nemo (Cinnamon). Matikan ini sebelum mencopot pemasangan aplikasi."
+        "description_macos": "Di menu \"Tindakan Cepat\".",
+        "description_linux": "Menambahkan rc-compress ke menu klik kanan Dolphin (KDE), File (GNOME), dan Nemo (Cinnamon). Matikan ini sebelum mencopot pemasangan aplikasi.",
+        "stepsTitle": "Pengaturan satu kali di Finder",
+        "step1": "Klik kanan pada file mana pun.",
+        "step2": "Pilih <strong>Tindakan Cepat</strong>, lalu <strong>Sesuaikan…</strong>",
+        "step3": "Centang kotak centang pada keempat item rc-compress.",
+        "cleanUp": "Matikan opsi ini sebelum Anda menghapus aplikasi rc-compress, jika tidak, item menunya akan tetap ada."
       }
     }
   },
@@ -1169,11 +1170,24 @@
   },
   "menuNotice": {
     "starting": "Memulai…",
-    "compressing_other": "Mengompresi {{count}} file…",
-    "done_other": "{{count}} file dikompresi.",
-    "failed_other": "{{count}} file tidak dapat dikompresi.",
-    "open": "Buka rc-compress",
-    "close": "Tutup"
+    "compressing": "1 file sedang dikompres",
+    "done_other": "{{count}} file telah dikompres",
+    "files_other": "{{count}} file",
+    "filesAndSize": "{{files}}, {{size}}",
+    "partly": "File yang dikompres: {{saved}}, yang tidak disimpan: {{notSaved}}",
+    "noSmaller": "Ukuran file {{name}} tidak bisa diperkecil lagi",
+    "failedNamed": "File {{name}} tidak dapat dikompres",
+    "failed_other": "{{count}} file tidak dapat dikompres",
+    "unchanged": "File aslinya tetap tidak berubah.",
+    "keepsMetadata": "File aslinya tetap mempertahankan metadata-nya.",
+    "nothing": "Tidak ada yang perlu dikompres",
+    "nothingHint": "Pilih video, gambar, file audio, atau PDF.",
+    "tooSmallNamed": "File {{name}} tidak dapat diperkecil hingga ukuran tersebut",
+    "tooSmall_other": "{{count}} file tersebut tidak dapat diperkecil hingga ukuran tersebut",
+    "mp3Hint": "Hal ini dimungkinkan dengan salinan MP3.",
+    "saveAsMp3": "Simpan sebagai MP3",
+    "showInFolder": "Tampilkan di folder",
+    "seeWhy": "Tampilkan alasannya"
   },
   "clips": {
     "title": "Klip",

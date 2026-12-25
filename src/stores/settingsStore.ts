@@ -81,6 +81,11 @@ export type SettingsState = {
    */
   fileManagerMenuEnabled: boolean
   /**
+   * The notice with the progress & the result after a right-click menu action (on by default; always on
+   * Linux, which has no tray icon to show them). See `menu_notice.rs`.
+   */
+  menuNoticeEnabled: boolean
+  /**
    * Auto-save outputs even when they are larger than their original (on by default). When off,
    * such outputs are left for the Save button.
    */
@@ -131,7 +136,7 @@ export type SettingsState = {
    * presets above (none by default; see `utils/quickCompressGroups.ts`)
    */
   quickCompressGroups: QuickCompressGroup[]
-  /** "Fit to size > Your size" in the right-click menu, in MB */
+  /** The user's size of "Fit to" in the right-click menu, in MB */
   quickCompressFitSizeInMB: number
   /** The level Quick Compress makes PDFs at (see `utils/pdfLevels.ts`) */
   quickCompressPdfLevel: PdfLevel
@@ -194,6 +199,8 @@ function readSettings(): SettingsState {
     // Only an explicit opt-out turns it off
     fileManagerMenuEnabled:
       localStorage.getItem(constants.fileManagerMenuEnabled) !== 'false',
+    menuNoticeEnabled:
+      localStorage.getItem(constants.menuNoticeEnabled) !== 'false',
     // Only an explicit opt-out turns it off
     saveLargerOutputs:
       localStorage.getItem(constants.saveLargerOutputs) !== 'false',
@@ -260,7 +267,7 @@ function readPdfLevel(): PdfLevel {
   return isPdfLevel(stored) ? stored : DEFAULT_PDF_LEVEL
 }
 
-/** The stored "Your size" of Fit to size, or its default when none (or no valid one) is stored */
+/** The stored The user's own size of Fit to size, or its default when none (or no valid one) is stored */
 function readFitSizeInMB() {
   const stored = Number(
     localStorage.getItem(constants.quickCompressFitSizeInMB),
@@ -332,6 +339,10 @@ subscribe(settingsStore, () => {
   localStorage.setItem(
     constants.fileManagerMenuEnabled,
     String(settingsStore.fileManagerMenuEnabled),
+  )
+  localStorage.setItem(
+    constants.menuNoticeEnabled,
+    String(settingsStore.menuNoticeEnabled),
   )
   localStorage.setItem(
     constants.saveLargerOutputs,

@@ -426,45 +426,32 @@
       }
     },
     "rightClickMenu": {
+      "where": "任意のファイルまたはフォルダを右クリックし、<strong>その他のオプションを表示</strong>を選択してから、<strong>rc-compress</strong>を選択してください。",
       "quickCompress": {
         "title": "クイック圧縮",
+        "description": "各ファイル形式ごとに使用されるプリセットです。",
         "needsSaveLocation": "「毎回尋ねる」以外の保存先を、<setting>出力</setting>またはこれらのプリセットで選択すると、クイック圧縮は確認なしで保存できます。"
       },
-      "preset": {
-        "title_video": "ビデオプリセット",
-        "title_image": "画像プリセット",
-        "title_audio": "オーディオプリセット",
-        "description_video": "動画で使用される設定。",
-        "description_image": "画像に使用される設定。",
-        "description_audio": "音声ファイルに使用される設定。"
-      },
       "groups": {
-        "title": "あなたのグループ",
-        "description": "一部のファイル形式には、専用のプリセットを割り当てることができます。クイック圧縮は、グループを上から確認し、ファイル形式に一致する最初のグループを使用します。その他のファイルは、上記のプリセットが使用されます。",
-        "name": "名前",
-        "newName": "新しいグループ",
         "fileTypes": "ファイル形式",
-        "fileTypesPlaceholder_video": "例：mov、mkv",
-        "fileTypesPlaceholder_image": "例：png、heic",
-        "fileTypesPlaceholder_audio": "例：mp3、wav",
-        "kind": "メディアの種類",
         "kind_video": "動画",
         "kind_image": "画像",
         "kind_audio": "音声",
         "preset": "{{name}} のプリセット",
         "add": "追加",
-        "remove": "グループを削除",
         "removeNamed": "{{name}}を削除",
-        "addTitle": "グループを追加"
+        "fileTypesPlaceholder": "例：mov、mkv",
+        "addTypes": "ファイルの種類を追加する",
+        "unknown": "「rc-compress」アプリでは、{{types}}ファイルを圧縮できません。"
       },
       "fitSize": {
-        "title": "サイズに合わせる",
-        "yourSize": "サイズ",
-        "description": "右クリックメニューにある「サイズに合わせる > 任意のサイズ」のサイズ設定は、ファイルをそのサイズ内に収まるように圧縮します。"
+        "title": "サイズに合わせて",
+        "yourSize": "別のサイズ",
+        "description": "メニュー内では、このサイズは20 MB（Discord）と25 MB（メール）の後に表示されます。"
       },
       "pdf": {
-        "title": "PDFの画質",
-        "description": "クイック圧縮がPDFをどの程度小さくするか。テキストは鮮明なまま選択可能で、中の画像は解像度が下げられます。",
+        "title": "PDF",
+        "description": "PDF内の画像のみ、細部が失われます。",
         "level_small": "小",
         "levelHint_small": "画面、メール",
         "level_medium": "中程度",
@@ -472,13 +459,27 @@
         "level_high": "高品質",
         "levelHint_high": "印刷用"
       },
+      "afterClick": {
+        "title": "クリック後",
+        "notice": "通知を表示する",
+        "noticeDescription": "画面の隅に、処理の進行状況と結果が表示されます。",
+        "copies": "コピーが保存される場所",
+        "copiesSameFolder": "元のファイルの隣に、「{{name}}」という名前で保存されます。",
+        "copiesFixedFolder": "{{folder}} フォルダ内に、「{{name}}」という名前で保存されます。",
+        "sampleName": "名前"
+      },
       "fileManagerMenu": {
         "section_macos": "Finder",
         "section_linux": "ファイルマネージャー",
         "title_macos": "Finder のメニューに表示",
         "title_linux": "ファイルマネージャーのメニューに表示",
-        "description_macos": "Finder の右クリックメニューの「クイックアクション」に rc-compress を追加します：“Compress with rc-compress”, “Compress by…”, “Fit to size…”, “Remove metadata”。アプリを削除する前にオフにしてください。 その後、一度だけオンにしてください：ファイルを右クリック →「クイックアクション」→「カスタマイズ…」で、それぞれにチェックを入れます（これを再びオンにした後も同様）。",
-        "description_linux": "Dolphin（KDE）、ファイル（GNOME）、Nemo（Cinnamon）の右クリックメニューに rc-compress を追加します。アプリをアンインストールする前にオフにしてください。"
+        "description_macos": "「クイックアクション」メニュー内で。",
+        "description_linux": "Dolphin（KDE）、ファイル（GNOME）、Nemo（Cinnamon）の右クリックメニューに rc-compress を追加します。アプリをアンインストールする前にオフにしてください。",
+        "stepsTitle": "Finderでの初期設定（1回のみ）",
+        "step1": "任意のファイルを右クリックしてください。",
+        "step2": "<strong>クイックアクション</strong>を選択し、次に<strong>カスタマイズ…</strong>を選択してください。",
+        "step3": "4つの「rc-compress」項目のチェックボックスを選択してください。",
+        "cleanUp": "rc-compressアプリをアンインストールする前に、この機能をオフにしてください。そうしないと、メニュー項目が残ってしまいます。"
       }
     }
   },
@@ -1169,11 +1170,24 @@
   },
   "menuNotice": {
     "starting": "開始しています…",
-    "compressing_other": "{{count}}個のファイルを圧縮しています…",
-    "done_other": "{{count}}個のファイルを圧縮しました。",
-    "failed_other": "{{count}}個のファイルを圧縮できませんでした。",
-    "open": "rc-compress を開く",
-    "close": "閉じる"
+    "compressing": "1つのファイルを圧縮中です",
+    "done_other": "{{count}}個のファイルが圧縮されました",
+    "files_other": "{{count}}個のファイル",
+    "filesAndSize": "{{files}}、{{size}}",
+    "partly": "圧縮されたファイル：{{saved}}件、保存されなかったファイル：{{notSaved}}件",
+    "noSmaller": "ファイル「{{name}}」はこれ以上小さくできませんでした",
+    "failedNamed": "ファイル「{{name}}」は圧縮できませんでした",
+    "failed_other": "{{count}}個のファイルを圧縮できませんでした",
+    "unchanged": "元のファイルは変更されません。",
+    "keepsMetadata": "元のファイルにはメタデータが残ります。",
+    "nothing": "圧縮するものは何もありません",
+    "nothingHint": "動画、画像、音声ファイル、またはPDFをお選びください。",
+    "tooSmallNamed": "ファイル「{{name}}」は、そのサイズまで小さくすることはできません",
+    "tooSmall_other": "{{count}}個のファイルをそのサイズまで縮小することはできません",
+    "mp3Hint": "MP3のコピーであれば可能です。",
+    "saveAsMp3": "MP3として保存",
+    "showInFolder": "フォルダ内で表示",
+    "seeWhy": "理由を表示する"
   },
   "clips": {
     "title": "クリップ",

@@ -427,45 +427,32 @@
       }
     },
     "rightClickMenu": {
+      "where": "On any file or folder: <strong>Show more options</strong>, then <strong>rc-compress</strong>.",
       "quickCompress": {
         "title": "Quick Compress",
+        "description": "The preset for each kind of file.",
         "needsSaveLocation": "Choose a save location other than Ask every time, in <setting>Output</setting> or in these presets, so Quick Compress can save without asking."
       },
-      "preset": {
-        "title_video": "Video preset",
-        "title_image": "Image preset",
-        "title_audio": "Audio preset",
-        "description_video": "Settings used for videos.",
-        "description_image": "Settings used for images.",
-        "description_audio": "Settings used for audio files."
-      },
       "groups": {
-        "title": "Your groups",
-        "description": "Give some file types their own preset. Quick Compress checks your groups from the top and uses the first one that holds the file's type; other files use the presets above.",
-        "name": "Name",
-        "newName": "New group",
         "fileTypes": "File types",
-        "fileTypesPlaceholder_video": "e.g. mov, mkv",
-        "fileTypesPlaceholder_image": "e.g. png, heic",
-        "fileTypesPlaceholder_audio": "e.g. mp3, wav",
-        "kind": "Kind of media",
         "kind_video": "Videos",
         "kind_image": "Images",
         "kind_audio": "Audio",
         "preset": "Preset for {{name}}",
         "add": "Add",
-        "remove": "Remove group",
         "removeNamed": "Remove {{name}}",
-        "addTitle": "Add a group"
+        "fileTypesPlaceholder": "e.g. mov, mkv",
+        "addTypes": "Add file types",
+        "unknown": "rc-compress can't compress {{types}}."
       },
       "fitSize": {
-        "title": "Fit to size",
-        "yourSize": "Your size",
-        "description": "The size “Fit to size > Your size” in the right-click menu compresses files to fit within."
+        "title": "Fit to",
+        "yourSize": "Other size",
+        "description": "Listed after 20 MB (Discord) and 25 MB (email)."
       },
       "pdf": {
-        "title": "PDF quality",
-        "description": "How small Quick Compress makes PDFs. Text stays sharp and selectable; pictures inside get a lower resolution.",
+        "title": "PDFs",
+        "description": "Only pictures lose detail.",
         "level_small": "Small",
         "levelHint_small": "screen, email",
         "level_medium": "Medium",
@@ -473,13 +460,27 @@
         "level_high": "High",
         "levelHint_high": "printing"
       },
+      "afterClick": {
+        "title": "After you click",
+        "notice": "Show a notice",
+        "noticeDescription": "Progress and result, in the corner of the screen.",
+        "copies": "Copies are saved",
+        "copiesSameFolder": "Next to the original, as “{{name}}”.",
+        "copiesFixedFolder": "In {{folder}}, as “{{name}}”.",
+        "sampleName": "name"
+      },
       "fileManagerMenu": {
         "section_macos": "Finder",
         "section_linux": "File manager",
         "title_macos": "Show in Finder's menu",
         "title_linux": "Show in the file manager's menu",
-        "description_macos": "Adds rc-compress to Finder's right-click menu, under Quick Actions: “Compress with rc-compress”, “Compress by…”, “Fit to size…”, “Remove metadata”. Turn this off before you delete the app. Then turn them on once: right-click a file → Quick Actions → Customize…, and tick each one (again after you turn this back on).",
-        "description_linux": "Adds rc-compress to the right-click menu of Dolphin (KDE), Files (GNOME) and Nemo (Cinnamon). Turn this off before you uninstall the app."
+        "description_macos": "Under Quick Actions.",
+        "description_linux": "Adds rc-compress to the right-click menu of Dolphin (KDE), Files (GNOME) and Nemo (Cinnamon). Turn this off before you uninstall the app.",
+        "stepsTitle": "Finish in Finder, once",
+        "step1": "Right-click any file.",
+        "step2": "Choose <strong>Quick Actions</strong>, then <strong>Customize…</strong>",
+        "step3": "Tick the four rc-compress items.",
+        "cleanUp": "Turn this off before deleting rc-compress, or its items stay behind."
       }
     }
   },
@@ -1187,14 +1188,28 @@
   },
   "menuNotice": {
     "starting": "Starting…",
-    "compressing_one": "Compressing 1 file…",
-    "compressing_other": "Compressing {{count}} files…",
-    "done_one": "1 file compressed.",
-    "done_other": "{{count}} files compressed.",
-    "failed_one": "1 file couldn't be compressed.",
-    "failed_other": "{{count}} files couldn't be compressed.",
-    "open": "Open rc-compress",
-    "close": "Close"
+    "compressing": "Compressing 1 file",
+    "done_one": "1 file compressed",
+    "done_other": "{{count}} files compressed",
+    "files_one": "1 file",
+    "files_other": "{{count}} files",
+    "filesAndSize": "{{files}}, {{size}}",
+    "partly": "{{saved}} compressed, {{notSaved}} not saved",
+    "noSmaller": "{{name}} couldn't get any smaller",
+    "failedNamed": "{{name}} couldn't be compressed",
+    "failed_one": "{{count}} file couldn't be compressed",
+    "failed_other": "{{count}} files couldn't be compressed",
+    "unchanged": "The original is unchanged.",
+    "keepsMetadata": "The original keeps its own.",
+    "nothing": "Nothing to compress",
+    "nothingHint": "Choose a video, image, audio file or PDF.",
+    "tooSmallNamed": "{{name}} can't be made that small",
+    "tooSmall_one": "{{count}} file can't be made that small",
+    "tooSmall_other": "{{count}} files can't be made that small",
+    "mp3Hint": "An MP3 copy can.",
+    "saveAsMp3": "Save as MP3",
+    "showInFolder": "Show in folder",
+    "seeWhy": "See why"
   },
   "clips": {
     "title": "Clips",

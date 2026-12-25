@@ -1,171 +1,160 @@
-// The user's own Quick Compress groups (Settings -> Right-click Menu): file types with the preset
-// "Quick Compress" uses for them, checked in order before the built-in video, image and audio
-// presets. The matching itself is in `utils/quickCompressGroups.ts`.
-import { SelectItem } from '@heroui/react'
+// The user's own presets for some file types (Settings -> Right-click Menu -> Quick Compress), which win over the
+// preset of the file's kind. How they are kept and matched is in `utils/quickCompressGroups.ts`.
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSnapshot } from 'valtio'
 
 import Button from '@/components/Button'
 import Icon from '@/components/Icon'
-import Select from '@/components/Select'
 import TextInput from '@/components/TextInput'
-import Tooltip from '@/components/Tooltip'
 import { settingsStore } from '@/stores/settingsStore'
 import { inputExtensions } from '@/types/compression'
-import { DEFAULT_PRESET_CHOICE, type PresetMediaType } from '@/types/preset'
 import {
-  parseExtensions,
+  addFileTypes,
   type QuickCompressGroup,
 } from '@/utils/quickCompressGroups'
 import PresetChoiceSelect from './PresetChoiceSelect'
-import { SettingsRow, SettingsSection } from './SettingsLayout'
+import { SettingsRow } from './SettingsLayout'
 
-const MEDIA_TYPES: PresetMediaType[] = ['video', 'image', 'audio']
+/** ".mov, .mkv" */
+function typeList(extensions: readonly string[]) {
+  return extensions.map((extension) => `.${extension}`).join(', ')
+}
 
-/** Changes one group, by its id */
-function updateGroup(id: string, change: Partial<QuickCompressGroup>) {
-  settingsStore.quickCompressGroups = settingsStore.quickCompressGroups.map(
-    (group) => (group.id === id ? { ...group, ...change } : group),
+function FileTypeChips({ extensions }: { extensions: readonly string[] }) {
+  return (
+    <span className="flex flex-wrap gap-1.5">
+      {extensions.map((extension) => (
+        <span
+          key={extension}
+          className="rounded-md bg-zinc-200 px-2 py-0.5 text-xs dark:bg-zinc-700"
+        >
+          .{extension}
+        </span>
+      ))}
+    </span>
   )
 }
 
-function removeGroup(id: string) {
-  settingsStore.quickCompressGroups = settingsStore.quickCompressGroups.filter(
-    (group) => group.id !== id,
-  )
-}
-
-function addGroup(name: string) {
-  const group: QuickCompressGroup = {
-    id: crypto.randomUUID(),
-    name,
-    mediaType: 'video',
-    extensions: [],
-    presetId: DEFAULT_PRESET_CHOICE,
-  }
-  settingsStore.quickCompressGroups = [
-    ...settingsStore.quickCompressGroups,
-    group,
-  ]
-}
-
-/**
- * The file types of a group, typed freely ("mov, mkv") and read when the field is left: only types
- * of the group's kind of media are kept
- */
-function ExtensionsField({ group }: { group: QuickCompressGroup }) {
+/** Some file types, their preset, and ✕ */
+function FileTypesRow({ group }: { group: QuickCompressGroup }) {
   const { t } = useTranslation()
-  const [text, setText] = useState(group.extensions.join(', '))
+  const name = typeList(group.extensions)
 
-  const save = () => {
-    const extensions = parseExtensions(text, inputExtensions[group.mediaType])
-    updateGroup(group.id, { extensions })
-    setText(extensions.join(', '))
+  const choosePreset = (presetId: string) => {
+    settingsStore.quickCompressGroups = settingsStore.quickCompressGroups.map(
+      (other) => (other.id === group.id ? { ...other, presetId } : other),
+    )
+  }
+  const remove = () => {
+    settingsStore.quickCompressGroups =
+      settingsStore.quickCompressGroups.filter((other) => other.id !== group.id)
   }
 
   return (
-    <TextInput
-      label={t('settings.rightClickMenu.groups.fileTypes')}
-      placeholder={t('settings.rightClickMenu.groups.fileTypesPlaceholder', {
-        context: group.mediaType,
-      })}
-      value={text}
-      onValueChange={setText}
-      onBlur={save}
-    />
-  )
-}
-
-function GroupCard({ group }: { group: QuickCompressGroup }) {
-  const { t } = useTranslation()
-
-  return (
-    <div className="py-4">
-      <div className="flex items-end gap-3">
-        <TextInput
-          className="flex-1"
-          label={t('settings.rightClickMenu.groups.name')}
-          value={group.name}
-          onValueChange={(name) => updateGroup(group.id, { name })}
-        />
-        <Tooltip
-          content={t('settings.rightClickMenu.groups.remove')}
-          aria-label={t('settings.rightClickMenu.groups.remove')}
-        >
-          <Button
-            isIconOnly
-            size="sm"
-            variant="flat"
-            color="danger"
-            aria-label={t('settings.rightClickMenu.groups.removeNamed', {
-              name: group.name,
-            })}
-            onPress={() => removeGroup(group.id)}
-          >
-            <Icon name="trash" size={18} />
-          </Button>
-        </Tooltip>
-      </div>
-      <div className="mt-3 grid grid-cols-3 gap-3 items-end">
-        <Select
-          label={t('settings.rightClickMenu.groups.kind')}
-          selectedKeys={[group.mediaType]}
-          disallowEmptySelection
-          onSelectionChange={(keys) => {
-            const [key] = Array.from(keys)
-            if (!key) return
-            // Its types and preset were for the other kind of media
-            updateGroup(group.id, {
-              mediaType: key as PresetMediaType,
-              extensions: [],
-              presetId: DEFAULT_PRESET_CHOICE,
-            })
-          }}
-        >
-          {MEDIA_TYPES.map((mediaType) => (
-            <SelectItem key={mediaType}>
-              {t('settings.rightClickMenu.groups.kind', { context: mediaType })}
-            </SelectItem>
-          ))}
-        </Select>
-        <ExtensionsField key={`${group.id}-${group.mediaType}`} group={group} />
+    <SettingsRow title={<FileTypeChips extensions={group.extensions} />}>
+      <div className="flex items-center gap-2">
         <PresetChoiceSelect
-          aria-label={t('settings.rightClickMenu.groups.preset', {
-            name: group.name,
-          })}
+          aria-label={t('settings.rightClickMenu.groups.preset', { name })}
           mediaType={group.mediaType}
           value={group.presetId}
-          onChange={(presetId) => updateGroup(group.id, { presetId })}
+          onChange={choosePreset}
+          className="w-[220px]"
           classNames={{ popoverContent: 'settings-dialog' }}
         />
+        <Button
+          isIconOnly
+          size="sm"
+          aria-label={t('settings.rightClickMenu.groups.removeNamed', { name })}
+          onPress={remove}
+        >
+          <Icon name="cross" size={18} />
+        </Button>
       </div>
-    </div>
+    </SettingsRow>
+  )
+}
+
+/** The field for the types, in place of the button until they are added */
+function FileTypesField({ onAdded }: { onAdded: () => void }) {
+  const { t } = useTranslation()
+  const [text, setText] = useState('')
+  const [unknown, setUnknown] = useState<string[]>([])
+
+  const add = () => {
+    const result = addFileTypes(
+      settingsStore.quickCompressGroups,
+      text,
+      inputExtensions,
+      () => crypto.randomUUID(),
+    )
+    settingsStore.quickCompressGroups = result.groups
+    if (result.unknown.length === 0) {
+      onAdded()
+      return
+    }
+    // The others were added; these stay to be corrected
+    setUnknown(result.unknown)
+    setText(result.unknown.join(', '))
+  }
+
+  return (
+    <form
+      className="flex items-start gap-2"
+      onSubmit={(evt) => {
+        evt.preventDefault()
+        add()
+      }}
+    >
+      <TextInput
+        autoFocus
+        className="flex-1"
+        aria-label={t('settings.rightClickMenu.groups.fileTypes')}
+        placeholder={t('settings.rightClickMenu.groups.fileTypesPlaceholder')}
+        value={text}
+        onValueChange={(value) => {
+          setText(value)
+          setUnknown([])
+        }}
+        isInvalid={unknown.length > 0}
+        errorMessage={t('settings.rightClickMenu.groups.unknown', {
+          types: typeList(unknown),
+        })}
+      />
+      <Button type="submit">{t('settings.rightClickMenu.groups.add')}</Button>
+    </form>
   )
 }
 
 function QuickCompressGroups() {
   const { t } = useTranslation()
   const { quickCompressGroups } = useSnapshot(settingsStore)
+  const [isAdding, setIsAdding] = useState(false)
+  // One without types, which an earlier version could leave, does nothing
+  const groups = quickCompressGroups.filter(
+    (group) => group.extensions.length > 0,
+  )
 
   return (
-    <SettingsSection title={t('settings.rightClickMenu.groups.title')}>
-      <SettingsRow
-        settingId="quickCompressGroups"
-        title={t('settings.rightClickMenu.groups.addTitle')}
-        description={t('settings.rightClickMenu.groups.description')}
-      >
-        <Button
-          size="sm"
-          onPress={() => addGroup(t('settings.rightClickMenu.groups.newName'))}
-        >
-          {t('settings.rightClickMenu.groups.add')}
-        </Button>
-      </SettingsRow>
-      {quickCompressGroups.map((group) => (
-        <GroupCard key={group.id} group={group as QuickCompressGroup} />
+    <>
+      {groups.map((group) => (
+        <FileTypesRow key={group.id} group={group as QuickCompressGroup} />
       ))}
-    </SettingsSection>
+      {isAdding ? (
+        <div className="py-4">
+          <FileTypesField onAdded={() => setIsAdding(false)} />
+        </div>
+      ) : (
+        <SettingsRow
+          settingId="quickCompressGroups"
+          title={
+            <Button size="sm" onPress={() => setIsAdding(true)}>
+              {t('settings.rightClickMenu.groups.addTypes')}
+            </Button>
+          }
+        />
+      )}
+    </>
   )
 }
 

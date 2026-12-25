@@ -427,45 +427,32 @@
       }
     },
     "rightClickMenu": {
+      "where": "Herhangi bir dosya veya klasöre sağ tıklayın, <strong>Daha fazla seçenek göster</strong>'i seçin, ardından <strong>rc-compress</strong>'i seçin.",
       "quickCompress": {
         "title": "Hızlı Sıkıştırma",
+        "description": "Her dosya türü için kullanılan ön ayar.",
         "needsSaveLocation": "Hızlı Sıkıştırma'nın sormadan kaydedebilmesi için, <setting>Çıktı</setting> bölümünde veya bu ön ayarlarda \"Her seferinde sor\" seçeneği dışında bir kaydetme konumu seçin."
       },
-      "preset": {
-        "title_video": "Video ön ayarı",
-        "title_image": "Görüntü ön ayarı",
-        "title_audio": "Ses ön ayarı",
-        "description_video": "Videolar için kullanılan ayarlar.",
-        "description_image": "Görüntüler için kullanılan ayarlar.",
-        "description_audio": "Ses dosyaları için kullanılan ayarlar."
-      },
       "groups": {
-        "title": "Gruplarınız",
-        "description": "Bazı dosya türlerine özel ön ayarlar atayın. Hızlı Sıkıştırma, gruplarınızı yukarıdan aşağıya doğru kontrol eder ve dosya türünü kapsayan ilk grubu kullanır; diğer dosyalar ise yukarıdaki ön ayarları kullanır.",
-        "name": "Ad",
-        "newName": "Yeni grup",
         "fileTypes": "Dosya türleri",
-        "fileTypesPlaceholder_video": "ör. mov, mkv",
-        "fileTypesPlaceholder_image": "ör. png, heic",
-        "fileTypesPlaceholder_audio": "ör. mp3, wav",
-        "kind": "Medya Türü",
         "kind_video": "Videolar",
         "kind_image": "Görüntüler",
         "kind_audio": "Ses",
         "preset": "{{name}} için ön ayar",
         "add": "Ekle",
-        "remove": "Grubu kaldır",
         "removeNamed": "{{name}} öğesini kaldır",
-        "addTitle": "Grup ekle"
+        "fileTypesPlaceholder": "örn. mov, mkv",
+        "addTypes": "Dosya türleri ekle",
+        "unknown": "rc-compress uygulaması {{types}} dosyalarını sıkıştıramıyor."
       },
       "fitSize": {
-        "title": "Boyuta sığdır",
-        "yourSize": "Boyutunuz",
-        "description": "Sağ tık menüsündeki “Boyuta göre sığdır > Kendi boyutunuz” seçeneği, dosyaları belirtilen boyutlar içine sığacak şekilde sıkıştırır."
+        "title": "Sığdır",
+        "yourSize": "Farklı bir boyut",
+        "description": "Menüde bu boyut, 20 MB (Discord) ve 25 MB (e-posta) seçeneklerinden sonra gelir."
       },
       "pdf": {
-        "title": "PDF kalitesi",
-        "description": "Hızlı Sıkıştırma'nın PDF'leri ne kadar küçülttüğü. Metin net ve seçilebilir kalır; içindeki resimler ise daha düşük çözünürlüğe sahip olur.",
+        "title": "PDF'ler",
+        "description": "Yalnızca PDF'deki resimlerdeki ayrıntılar kaybolur.",
         "level_small": "Küçük",
         "levelHint_small": "ekran, e-posta",
         "level_medium": "Orta",
@@ -473,13 +460,27 @@
         "level_high": "Yüksek",
         "levelHint_high": "yazdırma"
       },
+      "afterClick": {
+        "title": "Tıklamadan sonra",
+        "notice": "Bildirim göster",
+        "noticeDescription": "Ekranın köşesinde ilerleme durumu ve sonuç gösterilir.",
+        "copies": "Kopyaların kaydedildiği yer",
+        "copiesSameFolder": "Orijinal dosyanın yanına, “{{name}}” adıyla.",
+        "copiesFixedFolder": "{{folder}} klasöründe, “{{name}}” adıyla.",
+        "sampleName": "ad"
+      },
       "fileManagerMenu": {
         "section_macos": "Finder",
         "section_linux": "Dosya yöneticisi",
         "title_macos": "Finder menüsünde göster",
         "title_linux": "Dosya yöneticisinin menüsünde göster",
-        "description_macos": "rc-compress'i Finder'ın sağ tık menüsüne, Hızlı Eylemler altına ekler: “Compress with rc-compress”, “Compress by…”, “Fit to size…”, “Remove metadata”. Uygulamayı silmeden önce bunu kapatın. Ardından bunları bir kez açın: bir dosyaya sağ tıklayın → Hızlı Eylemler → Özelleştir… ve her birini işaretleyin (bunu yeniden açtıktan sonra tekrar).",
-        "description_linux": "rc-compress'i Dolphin (KDE), Dosyalar (GNOME) ve Nemo (Cinnamon) sağ tık menüsüne ekler. Uygulamayı kaldırmadan önce bunu kapatın."
+        "description_macos": "\"Hızlı İşlemler\" menüsünde.",
+        "description_linux": "rc-compress'i Dolphin (KDE), Dosyalar (GNOME) ve Nemo (Cinnamon) sağ tık menüsüne ekler. Uygulamayı kaldırmadan önce bunu kapatın.",
+        "stepsTitle": "Finder'da tek seferlik kurulum",
+        "step1": "Herhangi bir dosyaya sağ tıklayın.",
+        "step2": "<strong>Hızlı İşlemler</strong>'i seçin, ardından <strong>Özelleştir…</strong> seçeneğini seçin.",
+        "step3": "Dört rc-compress öğesinin onay kutularını işaretleyin.",
+        "cleanUp": "rc-compress uygulamasını kaldırmadan önce bunu kapatın, aksi takdirde menü öğeleri kalacaktır."
       }
     }
   },
@@ -1187,14 +1188,28 @@
   },
   "menuNotice": {
     "starting": "Başlatılıyor…",
-    "compressing_one": "1 dosya sıkıştırılıyor…",
-    "compressing_other": "{{count}} dosya sıkıştırılıyor…",
-    "done_one": "1 dosya sıkıştırıldı.",
-    "done_other": "{{count}} dosya sıkıştırıldı.",
-    "failed_one": "1 dosya sıkıştırılamadı.",
-    "failed_other": "{{count}} dosya sıkıştırılamadı.",
-    "open": "rc-compress'i aç",
-    "close": "Kapat"
+    "compressing": "1 dosya sıkıştırılıyor",
+    "done_one": "1 dosya sıkıştırıldı",
+    "done_other": "{{count}} dosya sıkıştırıldı",
+    "files_one": "1 dosya",
+    "files_other": "{{count}} dosya",
+    "filesAndSize": "{{files}}, {{size}}",
+    "partly": "Sıkıştırılan dosyalar: {{saved}}, kaydedilmeyenler: {{notSaved}}",
+    "noSmaller": "{{name}} dosyası daha fazla küçültülemedi",
+    "failedNamed": "{{name}} dosyası sıkıştırılamadı",
+    "failed_one": "{{count}} dosya sıkıştırılamadı",
+    "failed_other": "{{count}} dosya sıkıştırılamadı",
+    "unchanged": "Orijinal dosya değişmez.",
+    "keepsMetadata": "Orijinal dosya meta verilerini korur.",
+    "nothing": "Sıkıştırılacak bir şey yok",
+    "nothingHint": "Bir video, resim, ses dosyası veya PDF seçin.",
+    "tooSmallNamed": "{{name}} dosyası bu kadar küçültülemez",
+    "tooSmall_one": "{{count}} dosya bu kadar küçültülemez",
+    "tooSmall_other": "{{count}} dosya bu kadar küçültülemez",
+    "mp3Hint": "MP3 kopyası ile bu mümkündür.",
+    "saveAsMp3": "MP3 olarak kaydet",
+    "showInFolder": "Klasörde göster",
+    "seeWhy": "Nedenini göster"
   },
   "clips": {
     "title": "Klipler",

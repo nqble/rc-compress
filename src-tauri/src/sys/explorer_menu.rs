@@ -5,11 +5,12 @@
 //!   each launch reaches it as a second instance (see `on_second_instance` in `main.rs`).
 //! - macOS: a launch with arguments runs the command line (see `run_cli_if_asked` in `main.rs`),
 //!   which hands the action to the app through its socket (the `menu` request in `cli_server.rs`).
-//! - Linux: the entries `linux_menu.rs` writes launch the app as on Windows. With no tray icon, a
-//!   brief notice shows the progress (`menu_notice.rs`) while the hidden main window compresses.
+//! - Linux: the entries `linux_menu.rs` writes launch the app as on Windows.
 //!
-//! "Open in rc-compress…" is a plain launch with the file ("Open with"), so only the other actions
-//! are handled here.
+//! On each, a brief notice shows the progress & the result (`menu_notice.rs`).
+//!
+//! "Open in app…" is a plain launch with the file ("Open with"), & "Other size…" opens a setting
+//! (`fit_size_setting.rs`), so only the other actions are handled here.
 
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Mutex;
@@ -22,7 +23,7 @@ use crate::core::domain::CollectedFile;
 /// background queue, without opening the main window. Must match `hooks.nsh`.
 pub const QUICK_COMPRESS_ARG: &str = "--quick-compress";
 
-/// "Compress by N%": `--compress-by=30` makes each file 30% smaller (a target size), with the Quick
+/// "Make smaller by N%": `--compress-by=30` makes each file 30% smaller (a target size), with the Quick
 /// Compress presets' other settings. Must match `hooks.nsh`.
 pub const COMPRESS_BY_ARG: &str = "--compress-by=";
 
@@ -30,12 +31,15 @@ pub const COMPRESS_BY_ARG: &str = "--compress-by=";
 /// (`scripts/test-compress-by.mjs` checks all three)
 pub const COMPRESS_BY_PERCENTS: [u8; 9] = [10, 20, 30, 40, 50, 60, 70, 80, 90];
 
-/// "Fit to size": `--fit-to=8` compresses each file to fit within 8 MB; `--fit-to=custom` within the
+/// "Fit to": `--fit-to=20` compresses each file to fit within 20 MB; `--fit-to=custom` within the
 /// size set in the app (Settings -> Right-click Menu). Must match `hooks.nsh`.
 pub const FIT_TO_ARG: &str = "--fit-to=";
 
 /// The sizes the menu offers, in MB; must match `hooks.nsh` and `src/utils/compressBy.ts`
-pub const FIT_SIZES_IN_MB: [u16; 3] = [8, 10, 25];
+pub const FIT_SIZES_IN_MB: [u16; 2] = [20, 25];
+
+/// The sizes earlier versions offered (Discord's limits then), which commands written for them still pass
+const EARLIER_FIT_SIZES_IN_MB: [u16; 2] = [8, 10];
 
 /// "Remove metadata": copies each file without its metadata (location, camera, dates), not
 /// compressed. Must match `hooks.nsh`.
@@ -91,13 +95,15 @@ fn fit_size(arg: &str) -> Option<Option<u16>> {
         return Some(None);
     }
     let megabytes = value.parse::<u16>().ok()?;
-    FIT_SIZES_IN_MB.contains(&megabytes).then_some(Some(megabytes))
+    let is_offered = FIT_SIZES_IN_MB.contains(&megabytes);
+    let was_offered = EARLIER_FIT_SIZES_IN_MB.contains(&megabytes);
+    (is_offered || was_offered).then_some(Some(megabytes))
 }
 
-/// Sent to the tray window when none of the files a menu launch chose can be compressed (see `take_skipped_note`)
+/// Sent to the notice (or the tray window) when none of the files a menu launch chose can be compressed (see `take_skipped_note`)
 pub const NOTHING_TO_COMPRESS_EVENT: &str = "nothing-to-compress";
 
-/// How many files the last menu launches chose that could not be compressed, until the tray window shows its note
+/// How many files the last menu launches chose that could not be compressed, until the notice says so
 /// (it may load after the launch, so it asks with `take_skipped_note` as well as listening)
 static SKIPPED_FOR_NOTE: AtomicUsize = AtomicUsize::new(0);
 
@@ -148,14 +154,14 @@ pub fn menu_choice(action: MenuAction) -> crate::tauri_commands::drop_queue::Men
     }
 }
 
-/// The action, as the log names it: every action used to log as "Quick Compress", so a "Compress by"
+/// The action, as the log names it: every action used to log as "Quick Compress", so a "Make smaller by"
 /// right after one read as the same files queued twice
 fn action_label(menu: &crate::tauri_commands::drop_queue::MenuChoice) -> String {
     if menu.remove_metadata {
         return "Remove metadata".to_string();
     }
     if let Some(percent) = menu.target_percent {
-        return format!("Compress by {percent}%");
+        return format!("Make smaller by {percent}%");
     }
     if let Some(megabytes) = menu.fit_to_mb {
         return format!("Fit to {megabytes} MB");
@@ -166,17 +172,17 @@ fn action_label(menu: &crate::tauri_commands::drop_queue::MenuChoice) -> String 
     "Quick Compress".to_string()
 }
 
-/// Queues the files of a "Quick Compress", "Compress by N%", "Fit to size" or "Remove metadata" launch (`menu`).
+/// Queues the files of a "Quick Compress", "Make smaller by N%", "Fit to" or "Remove metadata" launch (`menu`).
 /// A chosen folder gives the media inside it, subfolders included (each copy is saved next to its original). Files
-/// rc-compress cannot compress (a `.txt`, a `.zip`) are skipped; when that is all of them, the tray shows a note.
+/// rc-compress cannot compress (a `.txt`, a `.zip`) are skipped; when that is all of them, the notice says so.
 pub fn quick_compress(
     app_handle: &tauri::AppHandle,
     paths: Vec<String>,
     menu: crate::tauri_commands::drop_queue::MenuChoice,
 ) {
     log::info!("[explorer-menu] {} of {} files or folders", action_label(&menu), paths.len());
-    // No tray icon to show the progress on: a brief notice does (the main window compresses, hidden)
-    #[cfg(target_os = "linux")]
+    // Before the files are queued, as the notice shows the media added from now on
+    let _reading = crate::sys::menu_notice::ReadingFiles::start();
     crate::sys::menu_notice::show(app_handle);
     // Also allows the app to read them (asset scopes), as for dropped files & folders
     let (files, unreadable) =
@@ -184,10 +190,8 @@ pub fn quick_compress(
     let (compressible, skipped) = split_compressible(files);
     let skipped = skipped + unreadable;
     if compressible.is_empty() {
-        // An empty folder has nothing to say a note about
-        if skipped > 0 {
-            note_skipped_files(app_handle, skipped);
-        }
+        // An empty folder counts as one, so the notice says why nothing happens
+        note_skipped_files(app_handle, skipped.max(1));
         return;
     }
     if let Ok(mut last_queued) = LAST_QUEUED.lock() {
@@ -200,7 +204,7 @@ pub fn quick_compress(
     );
 }
 
-/// Counts the skipped files and, after `NOTE_GRACE`, has the tray show its note unless the selection queued a file
+/// Counts the skipped files and, after `NOTE_GRACE`, has the notice say so unless the selection queued a file
 fn note_skipped_files(app_handle: &tauri::AppHandle, count: usize) {
     log::info!("[explorer-menu] None of the {count} files can be compressed");
     SKIPPED_FOR_NOTE.fetch_add(count, Ordering::SeqCst);
@@ -217,8 +221,24 @@ fn note_skipped_files(app_handle: &tauri::AppHandle, count: usize) {
     });
 }
 
-#[cfg(any(target_os = "macos", windows))]
+/// Says so in the notice (see `menu_notice.rs`), or in the tray's panel when the notice is turned off
 fn show_skipped_note(app_handle: &tauri::AppHandle) {
+    use tauri::Emitter;
+
+    if crate::sys::menu_notice::is_enabled() {
+        crate::sys::menu_notice::show(app_handle);
+        let _ = app_handle.emit_to(
+            crate::sys::menu_notice::MENU_NOTICE_WINDOW_LABEL,
+            NOTHING_TO_COMPRESS_EVENT,
+            (),
+        );
+        return;
+    }
+    show_skipped_note_in_tray(app_handle);
+}
+
+#[cfg(any(target_os = "macos", windows))]
+pub fn show_skipped_note_in_tray(app_handle: &tauri::AppHandle) {
     use tauri::Emitter;
 
     crate::tray_popover::ensure_tray_window(app_handle);
@@ -229,21 +249,11 @@ fn show_skipped_note(app_handle: &tauri::AppHandle) {
     );
 }
 
-/// Linux has no tray: the brief notice says so instead (see `menu_notice.rs`), asking for the count
-/// when it loads (`take_skipped_note`)
+/// Linux has no tray, & its notice is always on
 #[cfg(target_os = "linux")]
-fn show_skipped_note(app_handle: &tauri::AppHandle) {
-    use tauri::Emitter;
+pub fn show_skipped_note_in_tray(_app_handle: &tauri::AppHandle) {}
 
-    crate::sys::menu_notice::show(app_handle);
-    let _ = app_handle.emit_to(
-        crate::sys::menu_notice::MENU_NOTICE_WINDOW_LABEL,
-        NOTHING_TO_COMPRESS_EVENT,
-        (),
-    );
-}
-
-/// The files the tray window has a note to show for (0 for none), cleared as it is taken
+/// The files the notice (or the tray window) has a note to show for (0 for none), cleared as it is taken
 #[tauri::command]
 pub fn take_skipped_note() -> usize {
     SKIPPED_FOR_NOTE.swap(0, Ordering::SeqCst)
@@ -265,7 +275,7 @@ mod tests {
     fn the_log_names_each_action() {
         let label = |action| action_label(&menu_choice(action));
         assert_eq!(label(MenuAction::QuickCompress), "Quick Compress");
-        assert_eq!(label(MenuAction::CompressBy(50)), "Compress by 50%");
+        assert_eq!(label(MenuAction::CompressBy(50)), "Make smaller by 50%");
         assert_eq!(label(MenuAction::FitTo(Some(8))), "Fit to 8 MB");
         assert_eq!(label(MenuAction::FitTo(None)), "Fit to your size");
         assert_eq!(label(MenuAction::RemoveMetadata), "Remove metadata");
@@ -331,8 +341,11 @@ mod tests {
 
     #[test]
     fn fit_to_reads_the_offered_sizes_and_custom_only() {
-        let launch = args(&["rc-compress.exe", "--fit-to=8", "C:\\a.mp4"]);
-        assert_eq!(action_from_launch_args(&launch), Some(MenuAction::FitTo(Some(8))));
+        // 8 and 10 MB are no longer in the menu, but commands written for earlier versions pass them
+        for size in [20, 25, 8, 10] {
+            let launch = args(&["rc-compress.exe", &format!("--fit-to={size}"), "C:\\a.mp4"]);
+            assert_eq!(action_from_launch_args(&launch), Some(MenuAction::FitTo(Some(size))));
+        }
         let launch = args(&["rc-compress.exe", "--fit-to=custom", "C:\\a.mp4"]);
         assert_eq!(action_from_launch_args(&launch), Some(MenuAction::FitTo(None)));
         for unknown in ["--fit-to=9", "--fit-to=", "--fit-to=Custom"] {

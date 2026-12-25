@@ -5,6 +5,7 @@ import {
   hasFileManagerMenuSwitch,
 } from '@/utils/fileManagerMenu'
 import { getPlatform } from '@/utils/fs'
+import { hasMenuNoticeSwitch } from '@/utils/menuNoticeSetting'
 import { hasTray, TRAY_CONTEXT } from '@/utils/tray'
 
 export type SettingsPageId = keyof Translation['settings']['pages']
@@ -237,6 +238,14 @@ export const SETTINGS_INDEX = {
       }),
     ],
   },
+  menuNotice: {
+    page: 'rightClickMenu',
+    isAvailable: hasMenuNoticeSwitch,
+    getText: (t) => [
+      t('settings.rightClickMenu.afterClick.notice'),
+      t('settings.rightClickMenu.afterClick.noticeDescription'),
+    ],
+  },
   quickCompressPdfLevel: {
     page: 'rightClickMenu',
     getText: (t) => [
@@ -247,36 +256,40 @@ export const SETTINGS_INDEX = {
   quickCompressGroups: {
     page: 'rightClickMenu',
     getText: (t) => [
-      t('settings.rightClickMenu.groups.addTitle'),
-      t('settings.rightClickMenu.groups.description'),
+      t('settings.rightClickMenu.groups.addTypes'),
+      t('settings.rightClickMenu.quickCompress.title'),
     ],
   },
   quickCompressFitSize: {
     page: 'rightClickMenu',
     getText: (t) => [
       t('settings.rightClickMenu.fitSize.yourSize'),
+      t('settings.rightClickMenu.fitSize.title'),
       t('settings.rightClickMenu.fitSize.description'),
     ],
   },
   quickCompressVideoPreset: {
     page: 'rightClickMenu',
     getText: (t) => [
-      t('settings.rightClickMenu.preset.title_video'),
-      t('settings.rightClickMenu.preset.description_video'),
+      t('settings.rightClickMenu.groups.kind_video'),
+      t('settings.rightClickMenu.quickCompress.title'),
+      t('settings.rightClickMenu.quickCompress.description'),
     ],
   },
   quickCompressImagePreset: {
     page: 'rightClickMenu',
     getText: (t) => [
-      t('settings.rightClickMenu.preset.title_image'),
-      t('settings.rightClickMenu.preset.description_image'),
+      t('settings.rightClickMenu.groups.kind_image'),
+      t('settings.rightClickMenu.quickCompress.title'),
+      t('settings.rightClickMenu.quickCompress.description'),
     ],
   },
   quickCompressAudioPreset: {
     page: 'rightClickMenu',
     getText: (t) => [
-      t('settings.rightClickMenu.preset.title_audio'),
-      t('settings.rightClickMenu.preset.description_audio'),
+      t('settings.rightClickMenu.groups.kind_audio'),
+      t('settings.rightClickMenu.quickCompress.title'),
+      t('settings.rightClickMenu.quickCompress.description'),
     ],
   },
   dropZoneVideoPreset: {

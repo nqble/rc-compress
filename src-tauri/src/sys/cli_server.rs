@@ -605,6 +605,11 @@ fn run_menu_action(app_handle: &AppHandle, action: &str, inputs: Vec<String>) ->
 
     // Parsed like a launch's arguments, the first of which is the program
     let launch_args = [String::new(), action.to_string()];
+    if crate::sys::fit_size_setting::is_asked(&launch_args) {
+        crate::sys::fit_size_setting::request(app_handle);
+        crate::sys::menu_notice::open_main_window(app_handle);
+        return json!({ "type": "menuQueued" });
+    }
     let Some(menu_action) = action_from_launch_args(&launch_args) else {
         return error_message("invalidRequest", &format!("Unknown menu action: {action}"));
     };

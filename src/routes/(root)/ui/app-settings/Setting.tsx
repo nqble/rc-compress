@@ -23,6 +23,10 @@ import {
   showSettings,
 } from '@/stores/settingsDialogStore'
 import { updateStore } from '@/stores/updateStore'
+import {
+  CHANGE_FIT_SIZE_EVENT,
+  takeFitSizeRequest,
+} from '@/tauri/commands/fitSizeSetting'
 import { getPlatform } from '@/utils/fs'
 import { glassBorder } from '@/utils/glass'
 import { cn } from '@/utils/tailwind'
@@ -86,7 +90,7 @@ const SETTINGS_GROUPS: {
       // on macOS and Dolphin's, Files' & Nemo's on Linux (added by the app; see `explorer_menu.rs`)
       {
         id: 'rightClickMenu',
-        icon: 'fileExplorer',
+        icon: 'contextMenu',
         Component: RightClickMenu,
       },
       // Compressed by the drop zone's queue (by the main window on Linux, while it is open)
@@ -202,10 +206,24 @@ export function SettingsDialogHost() {
         showSettings()
       },
     )
+    // "Fit to > Other size…" in the right-click menu, which may have started the app
+    const showFitSize = () => {
+      takeFitSizeRequest()
+        .then((isRequested) => {
+          if (isRequested) showSettings({ settingId: 'quickCompressFitSize' })
+        })
+        .catch(() => {})
+    }
+    showFitSize()
+    const unlistenFitSizePromise = getCurrentWebviewWindow().listen(
+      CHANGE_FIT_SIZE_EVENT,
+      showFitSize,
+    )
     return () => {
       window.removeEventListener('keydown', handleKeyDown)
       stopListeningForRequests()
       unlistenPromise.then((unlisten) => unlisten())
+      unlistenFitSizePromise.then((unlisten) => unlisten())
     }
   }, [])
 

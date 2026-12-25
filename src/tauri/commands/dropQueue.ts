@@ -67,14 +67,16 @@ export type DropQueueItem = {
    * Compress presets (Settings -> Right-click Menu), not the drop zone's
    */
   quickCompress: boolean
+  /** Saved in this format instead of the preset's, chosen when trying again */
+  convertTo: string | null
   /**
-   * "Compress by N%" in the right-click menu: compressed to a size this much smaller than the
+   * "Make smaller by N%" in the right-click menu: compressed to a size this much smaller than the
    * original (see `utils/compressBy.ts`), with the Quick Compress presets' other settings
    */
   targetPercent: number | null
-  /** "Fit to size" in the right-click menu: compressed to fit within this many MB */
+  /** "Fit to" in the right-click menu: compressed to fit within this many MB */
   fitToMb: number | null
-  /** "Fit to size > Your size": within `settingsStore.quickCompressFitSizeInMB` */
+  /** "Fit to" the user's size: within `settingsStore.quickCompressFitSizeInMB` */
   fitToCustom: boolean
   /** "Remove metadata" in the right-click menu: copied without its metadata, not compressed */
   removeMetadata: boolean
@@ -96,6 +98,8 @@ export type DropQueueItemReason =
   | 'saveFailed'
   | 'accessDenied'
   | 'compressFailed'
+  /** Sound with no size to choose (WAV, FLAC), asked to fit one */
+  | 'lossless'
 
 /** A command line job's choices: each setting left out (`null`) follows the app */
 export type CliJob = {
@@ -162,9 +166,12 @@ export function updateDropQueueItem(id: string, update: DropQueueItemUpdate) {
   return core.invoke<void>('update_drop_queue_item', { id, update })
 }
 
-/** Compresses an item again (e.g. one that failed), at the end of the queue */
-export function retryDropQueueItem(id: string) {
-  return core.invoke<void>('retry_drop_queue_item', { id })
+/**
+ * Compresses an item again (e.g. one that failed), at the end of the queue; `convertTo` saves it in that
+ * format instead of its preset's
+ */
+export function retryDropQueueItem(id: string, convertTo?: 'mp3') {
+  return core.invoke<void>('retry_drop_queue_item', { id, convertTo })
 }
 
 /** Removes an item that is not being compressed */
@@ -180,6 +187,11 @@ export function clearFinishedDropQueue() {
 /** Stops the media being compressed & removes the waiting media (the finished media is kept) */
 export function cancelDropQueue() {
   return core.invoke<void>('cancel_drop_queue')
+}
+
+/** Stops the media chosen in the right-click menu, leaving the rest of the queue */
+export function cancelQuickCompress() {
+  return core.invoke<void>('cancel_quick_compress')
 }
 
 /** Sent to every window when the queue is paused or resumed */

@@ -3,21 +3,24 @@ import { subscribe } from 'valtio'
 
 import { settingsStore } from '@/stores/settingsStore'
 import { setFileManagerMenuEnabled } from '@/tauri/commands/fileManagerMenu'
-import { hasFileManagerMenuSwitch } from '@/utils/fileManagerMenu'
 
 /**
- * Adds or removes rc-compress's entries in the file manager's menu (Settings -> Right-click Menu,
- * macOS & Linux): at each start, so they follow the app when it is moved, & when the switch changes
+ * Keeps rc-compress's entries in the file manager's menu as Settings -> Right-click Menu has them: at each
+ * start, so they follow the app when it is moved, & when a setting changes. That is the switch (macOS & Linux;
+ * on Windows the installer adds the entries) and the name of the user's size of "Fit to" (every system).
  */
 export function useFileManagerMenuSync() {
   useEffect(() => {
-    if (!hasFileManagerMenuSwitch) return
-    let lastSent: boolean | null = null
+    let lastSent = ''
     const apply = () => {
-      const { fileManagerMenuEnabled } = settingsStore
-      if (fileManagerMenuEnabled === lastSent) return
-      lastSent = fileManagerMenuEnabled
-      setFileManagerMenuEnabled(fileManagerMenuEnabled).catch(() => {})
+      const { fileManagerMenuEnabled, quickCompressFitSizeInMB } = settingsStore
+      const toSend = `${fileManagerMenuEnabled} ${quickCompressFitSizeInMB}`
+      if (toSend === lastSent) return
+      lastSent = toSend
+      setFileManagerMenuEnabled(
+        fileManagerMenuEnabled,
+        quickCompressFitSizeInMB,
+      ).catch(() => {})
     }
     apply()
     return subscribe(settingsStore, apply)

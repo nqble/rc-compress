@@ -6,18 +6,22 @@ import { SelectItem } from '@heroui/react'
 import { Trans, useTranslation } from 'react-i18next'
 import { useSnapshot } from 'valtio'
 
+import Button from '@/components/Button'
 import InfoTooltip from '@/components/InfoTooltip'
 import NumberInput from '@/components/NumberInput'
 import Select from '@/components/Select'
 import SettingLink from '@/components/SettingLink'
 import Switch from '@/components/Switch'
 import { presetsStore } from '@/stores/presetsStore'
+import { showSettings } from '@/stores/settingsDialogStore'
 import { settingsStore } from '@/stores/settingsStore'
 import type { PresetMediaType } from '@/types/preset'
 import {
   fileManagerMenuContext,
   hasFileManagerMenuSwitch,
 } from '@/utils/fileManagerMenu'
+import { getPlatform } from '@/utils/fs'
+import { hasMenuNoticeSwitch } from '@/utils/menuNoticeSetting'
 import { isPdfLevel, PDF_LEVELS } from '@/utils/pdfLevels'
 import {
   getPresetOutput,
@@ -33,6 +37,8 @@ import {
 import PresetChoiceSelect from './PresetChoiceSelect'
 import QuickCompressGroups from './QuickCompressGroups'
 import { SettingsRow, SettingsSection } from './SettingsLayout'
+
+const { isMacOS, isWindows } = getPlatform()
 
 const MEDIA_TYPES: PresetMediaType[] = ['video', 'image', 'audio']
 
@@ -54,9 +60,7 @@ function QuickCompressPresetSelect({
 
   return (
     <PresetChoiceSelect
-      aria-label={t('settings.rightClickMenu.preset.title', {
-        context: mediaType,
-      })}
+      aria-label={t(`settings.rightClickMenu.groups.kind_${mediaType}`)}
       mediaType={mediaType}
       value={settings[settingKey]}
       onChange={(choice) => {
@@ -92,10 +96,7 @@ function QuickCompressPresetRow({ mediaType }: { mediaType: PresetMediaType }) {
   return (
     <SettingsRow
       settingId={SETTING_IDS[mediaType]}
-      title={t('settings.rightClickMenu.preset.title', { context: mediaType })}
-      description={t('settings.rightClickMenu.preset.description', {
-        context: mediaType,
-      })}
+      title={t(`settings.rightClickMenu.groups.kind_${mediaType}`)}
     >
       <div className="flex items-center gap-2">
         <InfoTooltip
@@ -158,21 +159,25 @@ function PdfLevelRow() {
   )
 }
 
-/** The built-in presets: one per kind of media, used when no group of the user's matches */
-function QuickCompressPresets() {
+/** The preset per kind of file, then the user's own for some file types, which win over those */
+function QuickCompress() {
   const { t } = useTranslation()
 
   return (
-    <SettingsSection title={t('settings.rightClickMenu.quickCompress.title')}>
+    <SettingsSection
+      title={t('settings.rightClickMenu.quickCompress.title')}
+      description={t('settings.rightClickMenu.quickCompress.description')}
+    >
       {MEDIA_TYPES.map((mediaType) => (
         <QuickCompressPresetRow key={mediaType} mediaType={mediaType} />
       ))}
       <PdfLevelRow />
+      <QuickCompressGroups />
     </SettingsSection>
   )
 }
 
-/** "Fit to size > Your size": the size it fits within, in MB */
+/** "Fit to" the user's size: the size it fits within, in MB */
 function FitSize() {
   const { t } = useTranslation()
   const { quickCompressFitSizeInMB } = useSnapshot(settingsStore)
@@ -226,6 +231,112 @@ function FileManagerMenu() {
           }}
         />
       </SettingsRow>
+      {isMacOS && fileManagerMenuEnabled && <FinderSteps />}
+    </SettingsSection>
+  )
+}
+
+/** macOS leaves new Quick Actions turned off: how to tick them */
+function FinderSteps() {
+  const { t } = useTranslation()
+  const strong = <strong className="font-semibold" />
+
+  return (
+    <div className="pt-4">
+      <div className="rounded-xl border border-zinc-300 p-4 dark:border-zinc-700">
+        <p className="mb-2 text-sm font-semibold">
+          {t('settings.rightClickMenu.fileManagerMenu.stepsTitle')}
+        </p>
+        <ol className="list-decimal space-y-1.5 pl-5 text-sm">
+          <li>{t('settings.rightClickMenu.fileManagerMenu.step1')}</li>
+          <li>
+            <Trans
+              i18nKey="settings.rightClickMenu.fileManagerMenu.step2"
+              components={{ strong }}
+            />
+          </li>
+          <li>{t('settings.rightClickMenu.fileManagerMenu.step3')}</li>
+        </ol>
+      </div>
+      <p className="mt-3 text-xs text-zinc-500 dark:text-zinc-400">
+        {t('settings.rightClickMenu.fileManagerMenu.cleanUp')}
+      </p>
+    </div>
+  )
+}
+
+/** Where Explorer shows the menu: Windows 11 keeps it one step away */
+function WhereItIs() {
+  return (
+    <p className="mb-8 text-sm text-zinc-500 dark:text-zinc-400">
+      <Trans
+        i18nKey="settings.rightClickMenu.where"
+        components={{
+          strong: <strong className="font-semibold text-foreground" />,
+        }}
+      />
+    </p>
+  )
+}
+
+/** Where copies go, in words (Settings -> Output): "Next to the original, as “name (compressed)”." */
+function useCopiesText() {
+  const { t } = useTranslation()
+  const { saveLocation, saveFolder, outputFileNameTemplate } =
+    useSnapshot(settingsStore)
+  const sampleName = t('settings.rightClickMenu.afterClick.sampleName')
+  const name = (outputFileNameTemplate || '{name}').replaceAll(
+    '{name}',
+    sampleName,
+  )
+  if (saveLocation === 'sameFolder') {
+    return t('settings.rightClickMenu.afterClick.copiesSameFolder', { name })
+  }
+  if (saveLocation === 'fixedFolder' && saveFolder) {
+    return t('settings.rightClickMenu.afterClick.copiesFixedFolder', {
+      folder: saveFolder,
+      name,
+    })
+  }
+  return t('settings.output.saving.location.option_ask')
+}
+
+function AfterClick() {
+  const { t } = useTranslation()
+  const { menuNoticeEnabled } = useSnapshot(settingsStore)
+  const copiesText = useCopiesText()
+  const noticeTitle = t('settings.rightClickMenu.afterClick.notice')
+
+  return (
+    <SettingsSection title={t('settings.rightClickMenu.afterClick.title')}>
+      {hasMenuNoticeSwitch && (
+        <SettingsRow
+          settingId="menuNotice"
+          title={noticeTitle}
+          description={t(
+            'settings.rightClickMenu.afterClick.noticeDescription',
+          )}
+        >
+          <Switch
+            aria-label={noticeTitle}
+            isSelected={menuNoticeEnabled}
+            onValueChange={(isSelected) => {
+              settingsStore.menuNoticeEnabled = isSelected
+            }}
+          />
+        </SettingsRow>
+      )}
+      <SettingsRow
+        title={t('settings.rightClickMenu.afterClick.copies')}
+        description={copiesText}
+      >
+        <Button
+          size="sm"
+          onPress={() => showSettings({ settingId: 'saveLocation' })}
+        >
+          {t('settings.output.saving.folder.change')}
+        </Button>
+      </SettingsRow>
     </SettingsSection>
   )
 }
@@ -233,10 +344,11 @@ function FileManagerMenu() {
 function RightClickMenu() {
   return (
     <>
+      {isWindows && <WhereItIs />}
       {hasFileManagerMenuSwitch && <FileManagerMenu />}
-      <QuickCompressPresets />
+      <QuickCompress />
       <FitSize />
-      <QuickCompressGroups />
+      <AfterClick />
     </>
   )
 }

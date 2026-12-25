@@ -9,6 +9,7 @@ import Chevron from '@/assets/icons/chevron.svg?react'
 import Clock from '@/assets/icons/clock.svg?react'
 import Compare from '@/assets/icons/compare.svg?react'
 import Compresso from '@/assets/icons/compresso.svg?react'
+import ContextMenu from '@/assets/icons/context-menu.svg?react'
 import Copy from '@/assets/icons/copy.svg?react'
 import Cross from '@/assets/icons/cross.svg?react'
 import CurvedArrow from '@/assets/icons/curved-arrow.svg?react'
@@ -66,6 +67,7 @@ const registry = asRegistry({
   video: Video,
   star: Star,
   stop: Stop,
+  contextMenu: ContextMenu,
   copy: Copy,
   cross: Cross,
   curvedArrow: CurvedArrow,

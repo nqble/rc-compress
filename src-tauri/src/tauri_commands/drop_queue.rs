@@ -100,20 +100,22 @@ pub struct DropQueueItem {
     /// Added with "Quick Compress" in the file manager's right-click menu (see
     /// `sys::explorer_menu`): compressed with the Quick Compress presets, not the drop zone's
     pub quick_compress: bool,
-    /// "Compress by N%" in the right-click menu: compressed to a size this much smaller than the
+    /// "Make smaller by N%" in the right-click menu: compressed to a size this much smaller than the
     /// original, with the Quick Compress presets' other settings
     pub target_percent: Option<u8>,
     /// "Fit to size" in the right-click menu: compressed to fit within this many MB
     pub fit_to_mb: Option<u16>,
-    /// "Fit to size > Your size": within the size set in the app (Settings -> Right-click Menu)
+    /// "Fit to" the user's size: within the size set in the app (Settings -> Right-click Menu)
     pub fit_to_custom: bool,
     /// "Remove metadata" in the right-click menu: copied without its metadata, not compressed
     pub remove_metadata: bool,
+    /// Saved in this format instead of the preset's (e.g. `mp3`), chosen when trying again
+    pub convert_to: Option<String>,
     /// The command line job it belongs to (see `cli_server`), with that job's preset & output
     /// settings; `None` for media added in the app
     pub cli_job: Option<CliJob>,
-    /// Why it failed or was not saved, for the command line (`larger`, `notSmaller`, `noSaveLocation`,
-    /// `saveFailed`, `accessDenied`, `compressFailed`); `message` is the same, translated
+    /// Why it failed or was not saved, for the command line & the notice (`larger`, `notSmaller`,
+    /// `noSaveLocation`, `saveFailed`, `accessDenied`, `compressFailed`, `lossless`); `message` is the same, translated
     pub reason: Option<String>,
     /// The error it failed with, as the command line shows it
     pub error: Option<String>,
@@ -314,7 +316,7 @@ pub fn add_to_queue_from(
     add_items(app_handle, paths, is_supported, source);
 }
 
-/// Queues media chosen in the file manager's right-click menu ("Quick Compress", "Compress by N%", "Fit to size",
+/// Queues media chosen in the file manager's right-click menu ("Quick Compress", "Make smaller by N%", "Fit to",
 /// "Remove metadata", from `menu`): files already collected from the chosen files & folders, and checked (see
 /// `sys::explorer_menu::quick_compress`)
 pub fn add_files_to_quick_compress_queue(
@@ -385,7 +387,7 @@ impl MenuChoice {
 }
 
 /// Whether the file is already waiting or being compressed the same way. Another choice in the
-/// right-click menu (e.g. "Remove metadata" while "Compress by 50%" runs) is another copy.
+/// right-click menu (e.g. "Remove metadata" while "Make smaller by 50%" runs) is another copy.
 fn is_already_queued(items: &[DropQueueItem], path: &str, menu: Option<MenuChoice>) -> bool {
     items.iter().any(|item| {
         item.path == path && is_active(item) && (menu.is_none() || MenuChoice::of(item) == menu)
@@ -437,6 +439,7 @@ fn queue_files(
                 fit_to_mb: menu.and_then(|menu| menu.fit_to_mb),
                 fit_to_custom: menu.is_some_and(|menu| menu.fit_to_custom),
                 remove_metadata: menu.is_some_and(|menu| menu.remove_metadata),
+                convert_to: None,
                 cli_job: cli_job.clone(),
                 reason: None,
                 error: None,
@@ -515,9 +518,9 @@ pub fn update_drop_queue_item(app_handle: AppHandle, id: String, update: DropQue
 }
 
 /// Compresses an item again (e.g. one that failed or was cancelled), after the media already
-/// waiting; it stays in its place in the queue
+/// waiting; it stays in its place in the queue. `convert_to`: in this format instead of the preset's
 #[tauri::command]
-pub fn retry_drop_queue_item(app_handle: AppHandle, id: String) {
+pub fn retry_drop_queue_item(app_handle: AppHandle, id: String, convert_to: Option<String>) {
     update_queue(&app_handle, |items| {
         let batch_id = active_batch_id(items).unwrap_or_else(|| nanoid!());
         let Some(item) = items.iter_mut().find(|item| item.id == id) else {
@@ -536,6 +539,9 @@ pub fn retry_drop_queue_item(app_handle: AppHandle, id: String) {
         item.needs_save_location = false;
         item.reason = None;
         item.error = None;
+        if convert_to.is_some() {
+            item.convert_to = convert_to;
+        }
         delete_unsaved_output(item);
     });
 }
@@ -605,6 +611,25 @@ pub fn cancel_drop_queue(app_handle: AppHandle) {
     cancel_items(&app_handle, |_| true);
 }
 
+/// Whether media chosen in the right-click menu is waiting or being compressed
+pub fn is_quick_compress_active(app_handle: &AppHandle) -> bool {
+    let items = get_drop_queue(app_handle.clone());
+    items.iter().any(|item| item.quick_compress && is_active(item))
+}
+
+/// Cancels the media chosen in the right-click menu, from its notice (see `sys::menu_notice`)
+#[tauri::command]
+pub fn cancel_quick_compress(app_handle: AppHandle) {
+    cancel_items(&app_handle, |item| item.quick_compress);
+}
+
+/// The media that is done, failed or cancelled
+pub fn finished_ids(app_handle: &AppHandle) -> Vec<String> {
+    let items = get_drop_queue(app_handle.clone());
+    let finished = items.into_iter().filter(|item| !is_active(item));
+    finished.map(|item| item.id).collect()
+}
+
 /// Cancels the media of a command line job that is waiting or being compressed
 pub fn cancel_cli_job(app_handle: &AppHandle, job_id: &str) {
     cancel_items(app_handle, |item| {
@@ -669,6 +694,7 @@ mod tests {
             fit_to_mb: menu.and_then(|menu| menu.fit_to_mb),
             fit_to_custom: menu.is_some_and(|menu| menu.fit_to_custom),
             remove_metadata: menu.is_some_and(|menu| menu.remove_metadata),
+            convert_to: None,
             cli_job: None,
             reason: None,
             error: None,

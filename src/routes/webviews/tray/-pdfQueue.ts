@@ -1,6 +1,6 @@
 // PDFs in the background queue (from the right-click menu): compressed with the bundled Ghostscript
 // (`compress_pdf`, see pdf.rs) and saved like the queue's other media (`saveQueueOutput`). Quick Compress uses the
-// PDF level set in Settings -> Right-click Menu; Compress by and Fit to size try the levels until one fits (see
+// PDF level set in Settings -> Right-click Menu; Make smaller by and Fit to try the levels until one fits (see
 // `utils/pdfLevels.ts`); Remove metadata keeps the highest level and empties the document information.
 import { core } from '@tauri-apps/api'
 

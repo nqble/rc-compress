@@ -7,7 +7,7 @@ type GroupMediaType = 'video' | 'image' | 'audio'
 
 export type QuickCompressGroup = {
   id: string
-  /** The user's name for it, e.g. "Screen recordings" */
+  /** The name given in versions before 0.2.3, no longer shown (`""` since) */
   name: string
   /** A group holds one kind of media, as its preset is made for one kind */
   mediaType: GroupMediaType
@@ -30,17 +30,6 @@ export function extensionOf(path: string) {
 }
 
 /**
- * The extensions typed in a group's field ("mov, .MKV mp4"), lower case, without dots, each once,
- * keeping only those of the group's kind of media (`allowed`)
- */
-export function parseExtensions(text: string, allowed: readonly string[]) {
-  const words = text.split(/[\s,;]+/)
-  const extensions = words.map((word) => word.replace(/^\./, '').toLowerCase())
-  const known = extensions.filter((extension) => allowed.includes(extension))
-  return Array.from(new Set(known))
-}
-
-/**
  * The first of the user's groups, in their order, that holds this file's type, for the kind of
  * media the file is compressed as; `undefined` falls back to the built-in preset of that kind
  */
@@ -54,6 +43,47 @@ export function findQuickCompressGroup(
     (group) =>
       group.mediaType === mediaType && group.extensions.includes(extension),
   )
+}
+
+/** The kind of media a file type is; GIF, in both lists, is opened as an image */
+function kindOf(
+  extension: string,
+  typesByKind: Record<GroupMediaType, readonly string[]>,
+) {
+  const kinds: GroupMediaType[] = ['image', 'video', 'audio']
+  return kinds.find((kind) => typesByKind[kind].includes(extension))
+}
+
+/**
+ * The groups with the typed file types added ("mov, .MKV mp3"): one new group per kind of media, as a preset
+ * is for one kind. A type another group had moves to the new one. `unknown`: the types that can't be compressed.
+ */
+export function addFileTypes(
+  groups: readonly QuickCompressGroup[],
+  text: string,
+  typesByKind: Record<GroupMediaType, readonly string[]>,
+  newId: () => string,
+) {
+  const words = text.split(/[\s,;]+/).filter(Boolean)
+  const typed = Array.from(
+    new Set(words.map((word) => word.replace(/^\*?\./, '').toLowerCase())),
+  )
+  const unknown = typed.filter((type) => !kindOf(type, typesByKind))
+  const added = MEDIA_TYPES.map((mediaType) => ({
+    id: newId(),
+    name: '',
+    mediaType,
+    extensions: typed.filter((type) => kindOf(type, typesByKind) === mediaType),
+    presetId: 'default',
+  })).filter((group) => group.extensions.length > 0)
+  if (added.length === 0) return { groups: [...groups], unknown }
+  const kept = groups
+    .map((group) => ({
+      ...group,
+      extensions: group.extensions.filter((type) => !typed.includes(type)),
+    }))
+    .filter((group) => group.extensions.length > 0)
+  return { groups: [...kept, ...added], unknown }
 }
 
 /** The stored groups, dropping any that are not valid */
